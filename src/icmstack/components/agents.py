@@ -36,11 +36,11 @@ SPECS = [
               'platform driver agent', extra_packages=('volttron-lib-base-driver', 'volttron-lib-fake-driver'), protocol_packages=PROTOCOL_PACKAGES),
     AgentSpec('interop', 'platform.presentation', 'interop', 'interoperability-service[discovery,openfmb]', ('ICM_MODULES', 'interoperability_service'),
               'interoperability service agent', extra_packages=ICM_LIBS + MODEL_LIBS),
-    AgentSpec('resource-bridge', 'platform.resource_bridge', 'resource_bridge', 'volttron-resource-bridge', ('ICM_MODULES', 'resource-bridge'),
+    AgentSpec('resource-bridge', 'platform.resource_bridge', 'resource_bridge', 'icm-resource-bridge', ('ICM_MODULES', 'resource-bridge'),
               'Resource Bridge agent', extra_packages=ICM_LIBS, wants=('interop', 'driver')),
-    AgentSpec('bus-adapter', 'platform.bus_adapter', 'bus_adapter', 'volttron-message-bus-adapter', ('ICM_MODULES', 'message-bus-adapter'),
+    AgentSpec('bus-adapter', 'platform.bus_adapter', 'bus_adapter', 'icm-message-bus-adapter', ('ICM_MODULES', 'message-bus-adapter'),
               'message bus adapter agent', extra_packages=ICM_LIBS + ('protocol-proxy', 'protocol-proxy-mqtt'), wants=('broker', 'interop')),
-    AgentSpec('rtc', 'icm.rtc', 'rtc', 'volttron-realtime-control', ('ICM_MODULES', 'rtc_agent'), 'real-time control agent (optional)', wants=('interop',), optional=True),
+    AgentSpec('rtc', 'icm.rtc', 'rtc', 'icm-realtime-control', ('ICM_MODULES', 'rtc_agent'), 'real-time control agent (optional)', wants=('interop',), optional=True),
     AgentSpec('scheduler', 'platform.scheduler', 'scheduler', 'volttron-scheduler', ('ICM_MODULES', 'scheduler'), 'scheduler agent (optional)', optional=True),
 ]
 
