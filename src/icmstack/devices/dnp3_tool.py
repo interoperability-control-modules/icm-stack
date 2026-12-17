@@ -200,7 +200,8 @@ def start_outstation(container: Container, port: int, outstation_address: int = 
 
 
 def start_control_station(container: Container, port: int, outstation_address: int = 1, master_address: int = 2) -> None:
-    """The tool's master polling the outstation at 127.0.0.1:port (the one the platform serves)."""
+    """The tool's master polling the outstation at 127.0.0.1:port (the one the platform serves). Its conformance
+    checks run at the tool's own interval: builds from 2026-11 on no longer take ``--conformance-loop-interval``."""
     container.run('reference-control-station', '--outstation-ip', '127.0.0.1', '--outstation-port', str(port),
                   '--outstation-address', str(outstation_address), '--control-station-address', str(master_address),
-                  '--control-loop-interval', '5', '--conformance-loop-interval', '5')
+                  '--control-loop-interval', '5')

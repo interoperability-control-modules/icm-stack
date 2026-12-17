@@ -11,6 +11,7 @@ from ...devices import dnp3_tool, sep2
 from ...processes import docker_available, owner_labels, port_open, wait_for
 from ...prompts import Question
 from ..base import Component, Context, NotReady, Status
+from ...site import Q_NOMINAL_FREQUENCY
 
 DATA = Path(__file__).resolve().parents[2] / 'data'
 DRIVER, SERVICE = 'platform.driver', 'platform.presentation'
@@ -23,6 +24,7 @@ def _declared(name: str) -> dict:
 def _register_device(ctx: Context, topic: str, registry_file: str, registry_name: str, driver_type: str, remote: dict, declaration: str, served: bool) -> str:
     """Registry, device entry and canonical resource (format and transforms from the bundled declaration)."""
     from ...platform_config import canonical_mapping, device_entry, merge_service_config, store_csv, store_json
+    from ...site import device_parameters
     spec = _declared(declaration)
     fmt = spec['served_format'] if served else spec['client_format']
     store_csv(ctx, DRIVER, f'registry_configs/{registry_name}', DATA / 'registries' / registry_file)
@@ -32,7 +34,7 @@ def _register_device(ctx: Context, topic: str, registry_file: str, registry_name
         entry['equipment_specific_fields'] = spec['served_equipment_specific_fields']
     store_json(ctx, DRIVER, f'devices/{topic}', entry)
     transforms = [t for t in spec['transforms'] if fmt in (t.get('input_format'), t.get('output_format'))]
-    merge_service_config(ctx, SERVICE, {fmt: spec['formats'][fmt]}, transforms, [canonical_mapping(topic, fmt)])
+    merge_service_config(ctx, SERVICE, {fmt: spec['formats'][fmt]}, transforms, [canonical_mapping(topic, fmt, parameters=device_parameters(ctx))])
     return fmt
 
 
@@ -94,7 +96,7 @@ class Dnp3Outstation(Dnp3Base):
     Q_TOPIC = Question('dnp3_topic', 'Topic of the DNP3 outstation in the platform (devices/<topic>, used by register)', default='icm/dnp3/der')
 
     def questions(self):
-        return [self.Q_PORT, self.Q_OUT, self.Q_MASTER, self.Q_W, self.Q_HZ, self.Q_TOPIC]
+        return [self.Q_PORT, self.Q_OUT, self.Q_MASTER, self.Q_W, self.Q_HZ, self.Q_TOPIC, Q_NOMINAL_FREQUENCY]
 
     def install(self, ctx: Context) -> None:
         self.check_tool()
@@ -144,9 +146,11 @@ class Dnp3Master(Dnp3Base):
     Q_LIMIT = Question('dnp3_master_limit', 'Active power limit (%) the control station keeps writing to AO 87, empty: it only reads', default='')
     Q_VOLT_VAR = Question('dnp3_master_volt_var', 'Volt-Var curve the control station writes as curve 1 and points Volt-Var at: V:Var pairs, volts and '
                           'percent of maximum VArs, e.g. 221:44,235:0,245:0,259:-44; empty: none', default='')
+    Q_VREF = Question('dnp3_master_vref', 'Reference voltage (V) the control station writes to AO 0 with a Volt-Var curve: the '
+                      'outstation\'s nominal voltage, against which X values in volts are read', default=240.0, kind='float')
 
     def questions(self):
-        return [self.Q_PORT, self.Q_OUT, self.Q_MASTER, self.Q_TOPIC, self.Q_LIMIT, self.Q_VOLT_VAR]
+        return [self.Q_PORT, self.Q_OUT, self.Q_MASTER, self.Q_TOPIC, self.Q_LIMIT, self.Q_VOLT_VAR, self.Q_VREF, Q_NOMINAL_FREQUENCY]
 
     def install(self, ctx: Context) -> None:
         self.check_tool()
@@ -167,21 +171,27 @@ class Dnp3Master(Dnp3Base):
         limit, volt_var = a.get('dnp3_master_limit'), a.get('dnp3_master_volt_var')
         if limit not in (None, '') or volt_var not in (None, ''):
             # Reads only the points the writes need: AO 87 (the active power limit) to the given value; the Volt-Var curve
-            # through the edit buffer as curve 1, with Volt-Var pointed at it (AO 217 via AI 297) and enabled (BO 29 via BI 81).
+            # through the edit buffer as curve 1, with Volt-Var pointed at it (AO 217 via AI 297) and enabled (BO 29 via BI 81),
+            # and the reference voltage (AO 0 via AI 29) the curve's X values in volts are relative to (IEEE 1815.2 Table 52).
             ai, ao, bi, bo = {148, 69}, {87}, {69}, {17}
-            curve_points = []
+            curve_points, targets = [], {}
             if volt_var not in (None, ''):
                 curve_points = dnp3_tool.parse_curve(str(volt_var))
                 # the curve index and its read-back, and the edit buffer the curve writer needs: selector, header, pairs
-                ai |= {297} | dnp3_tool.curve_buffer_indexes('AI', len(curve_points)); ao |= {217} | dnp3_tool.curve_buffer_indexes('AO', len(curve_points))
-            profile = dnp3_tool.trimmed(profile, ai=ai, ao=ao, bi=bi, bo=bo)
+                ai |= {297, 29} | dnp3_tool.curve_buffer_indexes('AI', len(curve_points))
+                ao |= {217, 0} | dnp3_tool.curve_buffer_indexes('AO', len(curve_points))
+                targets[0] = float(a.get('dnp3_master_vref') or self.Q_VREF.default)
             if limit not in (None, ''):
-                profile = dnp3_tool.with_stimulus(profile, ao_targets={87: float(limit)})
+                targets[87] = float(limit)
+            profile = dnp3_tool.trimmed(profile, ai=ai, ao=ao, bi=bi, bo=bo)
+            if targets:
+                profile = dnp3_tool.with_stimulus(profile, ao_targets=targets)
             if volt_var not in (None, ''):
                 profile = dnp3_tool.with_volt_var_curve(profile, curve_points, template=dnp3_tool.load_profile()['AI']['curves'][0])
         dnp3_tool.start_control_station(self.container(ctx, profile), int(a['dnp3_served_port']),
                                         int(a['dnp3_served_outstation_address']), int(a['dnp3_served_master_address']))
-        extras = [f'writing AO 87 = {limit}' if limit not in (None, '') else '', f'writing Volt-Var curve 1 = {volt_var}' if volt_var not in (None, '') else '']
+        extras = [f'writing AO 87 = {limit}' if limit not in (None, '') else '',
+                  f'writing Volt-Var curve 1 = {volt_var} with AO 0 = {a.get("dnp3_master_vref") or self.Q_VREF.default} V' if volt_var not in (None, '') else '']
         ctx.out(f'{self.name}: polling 127.0.0.1:{a["dnp3_served_port"]}' + ''.join(f', {e}' for e in extras if e))
 
     def status(self, ctx: Context) -> Status:
@@ -204,6 +214,119 @@ class Dnp3Master(Dnp3Base):
             'driver_role': 'outstation', 'bind_host': '127.0.0.1', 'port': int(a['dnp3_served_port']),
             'master_id': int(a['dnp3_served_master_address']), 'outstation_id': int(a['dnp3_served_outstation_address'])}, 'dnp3_der', served=True)
         ctx.out(f'dnp3-master: served outstation registered as devices/{topic} (format {fmt}); the driver binds 127.0.0.1:{a["dnp3_served_port"]}')
+
+
+class Dnp3TestUi(Dnp3Base):
+    """The IEEE 1815.2 test tool's own UI (profile editor and test runner) beside the showroom, with a pair of devices
+    of its own. The reference parties the UI starts use DNP3 addresses outstation 1024 and master 1 (the binaries'
+    defaults; the UI passes none), and the UI starts its own outstation for any loopback address it is given as
+    127.0.0.1. So:
+
+    - its control station tests a served outstation bound to 127.0.0.2 (loopback, but not the address the UI takes
+      for "start the reference outstation"), with addresses 1024/1: ``dnp3_ui_served_topic``;
+    - the platform polls the outstation the UI starts when the device under test is a control station: a client
+      device at 127.0.0.1:``dnp3_ui_outstation_port``, addresses 1024/1: ``dnp3_ui_topic``.
+
+    Both are registered by ``icmstack register dnp3-test-ui``, apart from dnp3-outstation's and dnp3-master's, so the
+    showroom's own parties keep running. The UI's containers build into a volume of their own
+    (data/test_tool/showroom.compose.yml)."""
+    name = 'dnp3-test-ui'
+    after_register = True
+    description = 'IEEE 1815.2 test tool UI (docker compose): profile editor and test runner against the platform\'s DNP3 devices'
+    needs = ('driver',)
+    OUTSTATION_ADDRESS, MASTER_ADDRESS = 1024, 1          # the reference binaries' defaults, which the UI uses
+    SERVED_HOST = '127.0.0.2'
+    Q_PORT = Question('dnp3_ui_port', 'Port of the test tool UI in the browser', default=3000, kind='int')
+    Q_API_PORT = Question('dnp3_ui_api_port', 'Port of the test tool UI\'s backend', default=8025, kind='int')
+    Q_SERVED_PORT = Question('dnp3_ui_served_port', 'Port of the outstation the platform serves for the UI\'s control station', default=20002, kind='int')
+    Q_SERVED_TOPIC = Question('dnp3_ui_served_topic', 'Topic of that served outstation (devices/<topic>)', default='icm/dnp3/ui-served')
+    Q_OUTSTATION_PORT = Question('dnp3_ui_outstation_port', 'Port the UI\'s reference outstation listens on (enter it in the UI)', default=20010, kind='int')
+    Q_TOPIC = Question('dnp3_ui_topic', 'Topic of the UI\'s reference outstation in the platform (devices/<topic>)', default='icm/dnp3/ui-der')
+    OVERRIDE = DATA / 'test_tool' / 'showroom.compose.yml'
+
+    def questions(self):
+        return [self.Q_PORT, self.Q_API_PORT, self.Q_SERVED_PORT, self.Q_SERVED_TOPIC, self.Q_OUTSTATION_PORT, self.Q_TOPIC, Q_NOMINAL_FREQUENCY]
+
+    def _compose(self, ctx: Context, *args: str, check: bool = True):
+        import os
+        import subprocess
+        from ...processes import OWNER_LABEL
+        repo = dnp3_tool.tool_repo()
+        a = ctx.profile.answers
+        env = {**os.environ, 'ICM_TEST_UI_PREFIX': self.container_name(ctx), 'ICM_OWNER_LABEL': f'{OWNER_LABEL}={ctx.profile.dir.parent}',
+               'ICM_TEST_UI_PORT': str(a.get('dnp3_ui_port', self.Q_PORT.default)),
+               'ICM_TEST_UI_API_PORT': str(a.get('dnp3_ui_api_port', self.Q_API_PORT.default)),
+               'HOST_UID': str(os.getuid()), 'HOST_GID': str(os.getgid())}
+        cmd = ['docker', 'compose', '-p', self.container_name(ctx), '-f', str(repo / 'docker-compose.dev.yml'), '-f', str(self.OVERRIDE), *args]
+        done = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        if check and done.returncode != 0:
+            raise RuntimeError(f'{self.name}: docker compose {" ".join(args)} failed: {(done.stderr or done.stdout).strip()[-800:]}')
+        return done
+
+    def install(self, ctx: Context) -> None:
+        self.check_tool()
+        for q in self.questions():
+            ctx.answers.ask(q)
+
+    def running(self, ctx: Context) -> bool:
+        return sep2.container_running(f'{self.container_name(ctx)}-backend') and sep2.container_running(f'{self.container_name(ctx)}-frontend')
+
+    def start(self, ctx: Context) -> None:
+        if self.running(ctx):
+            ctx.out(f'{self.name}: already running'); return
+        self.check_tool()
+        a = ctx.profile.answers
+        for port in (int(a['dnp3_ui_port']), int(a['dnp3_ui_api_port'])):
+            if port_open('127.0.0.1', port):
+                raise NotReady(f'{self.name}: port {port} is already in use (the tool\'s own `make dev`?); stop that or choose another port')
+        ctx.out(f'{self.name}: starting; the first start compiles the tool (several minutes), later ones take seconds')
+        self._compose(ctx, 'up', '-d', '--no-build')
+        if not wait_for(lambda: port_open('127.0.0.1', int(a['dnp3_ui_port'])), 900, interval=2):
+            raise NotReady(f'{self.name}: the UI did not come up on 127.0.0.1:{a["dnp3_ui_port"]}; icmstack logs {self.name}')
+        ctx.out(f'{self.name}: http://127.0.0.1:{a["dnp3_ui_port"]}')
+
+    def stop(self, ctx: Context) -> None:
+        existed = sep2.container_running(f'{self.container_name(ctx)}-backend') or sep2.container_running(f'{self.container_name(ctx)}-frontend')
+        if dnp3_tool.tool_repo() is not None:
+            self._compose(ctx, 'down', check=False)            # keeps the build volume: the next start is quick
+        for part in ('frontend', 'backend'):
+            sep2.container_stop(f'{self.container_name(ctx)}-{part}')
+        if existed:
+            ctx.out(f'{self.name}: stopped')
+
+    def logs(self, ctx: Context, lines: int = 40) -> str:
+        if not self.running(ctx):
+            return f'{self.name} is not running; icmstack start {self.name}'
+        return dnp3_tool.ANSI.sub('', ''.join(sep2.container_logs(f'{self.container_name(ctx)}-{part}', lines) for part in ('backend', 'frontend')))
+
+    def status(self, ctx: Context) -> Status:
+        installed = ctx.profile.is_installed(self.name)
+        return Status(installed, self.running(ctx) if installed else False, f'http://127.0.0.1:{ctx.profile.answers.get("dnp3_ui_port")}' if installed else '')
+
+    def connection_details(self, ctx: Context) -> str:
+        a = ctx.profile.answers
+        return (f'dnp3-test-ui: http://127.0.0.1:{a.get("dnp3_ui_port", 3000)}. Device under test "outstation": IP {self.SERVED_HOST}, '
+                f'port {a.get("dnp3_ui_served_port", 20002)} (devices/{a.get("dnp3_ui_served_topic", self.Q_SERVED_TOPIC.default)}). '
+                f'Device under test "control station": the UI\'s outstation on 127.0.0.1:{a.get("dnp3_ui_outstation_port", 20010)}, '
+                f'polled as devices/{a.get("dnp3_ui_topic", self.Q_TOPIC.default)}. DNP3 addresses outstation {self.OUTSTATION_ADDRESS}, master {self.MASTER_ADDRESS}.')
+
+    def register(self, ctx: Context) -> None:
+        """The UI's two devices: a served outstation for its control station, and a client of its outstation."""
+        _platform_up(ctx)
+        for q in self.questions():
+            ctx.answers.ask(q)
+        a = ctx.profile.answers
+        served = a['dnp3_ui_served_topic'].strip('/')
+        fmt = _register_device(ctx, served, 'dnp3_der_served.dnp3.csv', 'dnp3_der_served.csv', 'dnp3', {
+            'driver_role': 'outstation', 'bind_host': self.SERVED_HOST, 'port': int(a['dnp3_ui_served_port']),
+            'master_id': self.MASTER_ADDRESS, 'outstation_id': self.OUTSTATION_ADDRESS}, 'dnp3_der', served=True)
+        ctx.out(f'{self.name}: served outstation registered as devices/{served} (format {fmt}); the driver binds {self.SERVED_HOST}:{a["dnp3_ui_served_port"]}')
+        client = a['dnp3_ui_topic'].strip('/')
+        fmt = _register_device(ctx, client, 'dnp3_der.dnp3.csv', 'dnp3_der.csv', 'dnp3', {
+            'outstation_ip': '127.0.0.1', 'port': int(a['dnp3_ui_outstation_port']), 'response_timeout': 5, 'integrity_poll_interval': 0,
+            'master_id': self.MASTER_ADDRESS, 'outstation_id': self.OUTSTATION_ADDRESS}, 'dnp3_der', served=False)
+        ctx.out(f'{self.name}: the UI\'s outstation registered as devices/{client} (format {fmt}); it answers once a UI test with a '
+                f'control station under test is running on port {a["dnp3_ui_outstation_port"]}')
 
 
 # ---------------------------------------------------------------- IEEE 2030.5
@@ -248,7 +371,7 @@ class Sep2Server(Sep2Base):
     Q_TOPIC = Question('sep2_topic', 'Topic of the 2030.5 server as a device in the platform (devices/<topic>, used by register)', default='icm/sep2/der')
 
     def questions(self):
-        return [self.Q_PORT, self.Q_ADMIN, self.Q_NOTIFY, self.Q_TOPIC]
+        return [self.Q_PORT, self.Q_ADMIN, self.Q_NOTIFY, self.Q_TOPIC, Q_NOMINAL_FREQUENCY]
 
     def install(self, ctx: Context) -> None:
         for q in (self.Q_PORT, self.Q_ADMIN, self.Q_NOTIFY):
@@ -308,7 +431,7 @@ class Sep2Client(Sep2Base):
     Q_TOPIC = Question('sep2_served_topic', 'Topic of the 2030.5 server the platform serves for the Go client (devices/<topic>)', default='icm/sep2/served')
 
     def questions(self):
-        return [self.Q_PORT, self.Q_PIN, self.Q_NOTIFY, self.Q_TOPIC]
+        return [self.Q_PORT, self.Q_PIN, self.Q_NOTIFY, self.Q_TOPIC, Q_NOMINAL_FREQUENCY]
 
     def install(self, ctx: Context) -> None:
         for q in self.questions():

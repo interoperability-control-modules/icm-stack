@@ -46,7 +46,7 @@ def test_config_set_and_show(tmp_path):
 
 def test_start_asks_about_needs_and_respects_no(tmp_path, monkeypatch):
     monkeypatch.setenv('PATH', '/nonexistent')                              # no docker: the device itself refuses
-    code, text = run(tmp_path, 'start', 'sep2-client', replies=['n', '', '', '', ''])      # needs declined; its four questions take the defaults
+    code, text = run(tmp_path, 'start', 'sep2-client', replies=['n', '', '', '', '', ''])      # needs declined; its five questions take the defaults
     lines = text.splitlines()
     assert not any(l.startswith(('platform:', 'driver:')) for l in lines) and 'sep2-client: docker is not available' in text
 

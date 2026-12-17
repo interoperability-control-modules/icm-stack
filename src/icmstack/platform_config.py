@@ -55,12 +55,21 @@ def merge_service_config(ctx: Context, identity: str, formats: dict | None = Non
     existing = [t for t in config.get('transforms', []) if not any(t.get('input_format') == n.get('input_format') and t.get('output_format') == n.get('output_format') for n in transforms or [])]
     config['transforms'] = existing + list(transforms or [])
     topics = {'/'.join(m.get('uai', [])) for m in mappings or []}
+    previous = {'/'.join(m.get('uai', [])): m for m in config.get('mappings', [])}
+    for m in mappings or []:
+        # Registering a device again keeps the parameters its canonical resource has (set in the UI, say); only
+        # missing keys are added.
+        old = previous.get('/'.join(m.get('uai', [])))
+        if m.get('resource_type') == 'canonical' and old and (old.get('resource') or {}).get('parameters'):
+            m.setdefault('resource', {})['parameters'] = {**(m['resource'].get('parameters') or {}), **old['resource']['parameters']}
     config['mappings'] = [m for m in config.get('mappings', []) if '/'.join(m.get('uai', [])) not in topics] + list(mappings or [])
     store_json(ctx, identity, 'config', config)
     return config
 
 
-def canonical_mapping(topic: str, data_format: str, owner: str = 'platform.driver') -> dict:
+def canonical_mapping(topic: str, data_format: str, owner: str = 'platform.driver', parameters: dict | None = None) -> dict:
     segments = [s for s in topic.split('/') if s]
-    return {'uai': segments, 'resource_type': 'canonical',
-            'resource': {'data_format': data_format, 'owner': owner, 'publication_topic': f'devices/{topic}/all', 'rpc_topic': f'devices/{topic}'}}
+    resource = {'data_format': data_format, 'owner': owner, 'publication_topic': f'devices/{topic}/all', 'rpc_topic': f'devices/{topic}'}
+    if parameters:
+        resource['parameters'] = dict(parameters)
+    return {'uai': segments, 'resource_type': 'canonical', 'resource': resource}

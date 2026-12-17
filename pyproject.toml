@@ -23,7 +23,7 @@ icmstack = "icmstack.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-icmstack = ["data/registries/*.csv", "data/service/*.json"]
+icmstack = ["data/registries/*.csv", "data/service/*.json", "data/test_tool/*.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

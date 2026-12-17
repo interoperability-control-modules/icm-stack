@@ -62,7 +62,8 @@ SHOWCASES: dict[str, Showcase] = {s.name: s for s in [
              'The control station writes AO 87 (active power limit) and a Volt-Var curve through the edit buffer of the served outstation; the Resource Bridge '
              'merges what it knows of the outstation and carries the limit and the curve the Volt-Var index names to the inverter\'s 704 and 705 points.',
              'icmstack start dnp3-master --dnp3-master-limit 40 --dnp3-master-volt-var 221:44,235:0,245:0,259:-44: the inverter\'s 704_WMaxLimPct follows the limit '
-             'and 705_Crv1_Pt1_V to Pt4_Var the curve (vctl driver get <topic>/705_Crv1_Pt1_V). Enabling Volt-Var (BO_29) locks the curve: the station\'s rewrites '
+             'and 705_Crv1_Pt1_V to Pt4_Var the curve, its volts as percent of the station\'s AO 0 (221 V of 240 V reads 92.1; vctl driver get '
+             '<topic>/705_Crv1_Pt1_V), with 705_Crv1_VRef the outstation\'s nominal as percent of the inverter\'s. Enabling Volt-Var (BO_29) locks the curve: the station\'s rewrites '
              'are refused with AUTOMATION_INHIBIT while it is enabled.',
              bridges=[{'name': 'dnp3.served>sunspec', 'source': ('device', 'dnp3_served_topic'), 'target': ('device', 'sunspec_topic'), 'delivery': {'kind': 'merge'}}]),
     Showcase('sunspec-to-sep2', 'SunSpec inverter readings reported to a 2030.5 utility server', 'telemetry', ('sunspec-device', 'sep2-server'),

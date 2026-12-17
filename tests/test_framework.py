@@ -137,9 +137,14 @@ def test_register_sunspec_device_writes_registry_device_and_resource(stack):
     assert 'fake_sunspec_pv' in service['formats'] and len(service['transforms']) == 2
     mapping = service['mappings'][0]
     assert mapping['uai'] == ['icm', 'sunspec', 'pv1'] and mapping['resource']['publication_topic'] == 'devices/icm/sunspec/pv1/all'
+    assert mapping['resource']['parameters'] == {'nominal_frequency': 60.0}           # the site's, for the hub conversions
+    # A parameter changed since (in the UI, say) survives registering again; a missing one is added.
+    mapping['resource']['parameters'] = {'nominal_frequency': 50.0, 'mrid': 'm-1'}
+    (store / 'platform.presentation' / 'config').write_text(json.dumps(service))
     code, text = run(stack['root'], '-y', 'register', 'sunspec-device')            # again: replaced, not duplicated
     service = json.loads((store / 'platform.presentation' / 'config').read_text())
     assert len(service['mappings']) == 1 and len(service['transforms']) == 2
+    assert service['mappings'][0]['resource']['parameters'] == {'nominal_frequency': 50.0, 'mrid': 'm-1'}
 
 
 def test_every_showcase_wires_and_describes(stack, monkeypatch):
@@ -238,6 +243,7 @@ def test_register_container_devices_in_both_roles(stack, monkeypatch):
     assert set(service['formats']) == {'fake_dnp3_der', 'fake_dnp3_der_served', 'fake_sunspec_pv_sep2', 'fake_sunspec_pv_sep2_served'}
     assert {'/'.join(m['uai']) for m in service['mappings']} == {'icm/dnp3/der', 'icm/dnp3/served', 'icm/sep2/der', 'icm/sep2/served'}
     assert all(any(f in (t['input_format'], t['output_format']) for f in service['formats']) for t in service['transforms'])
+    assert all(m['resource'].get('parameters') == {'nominal_frequency': 60.0} for m in service['mappings'])
 
 
 def test_reset_config_wipes_the_stores_after_confirmation(stack):

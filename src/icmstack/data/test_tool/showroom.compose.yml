@@ -1,0 +1,57 @@
+# Override for the IEEE 1815.2 test tool's docker-compose.dev.yml, used by `icmstack start dnp3-test-ui`:
+#   docker compose -p <project> -f $IEEE1815_2_TEST_TOOL/docker-compose.dev.yml -f showroom.compose.yml up -d
+# Relative paths resolve against the tool's checkout (the first file's directory).
+#
+# - Host networking, bound to 127.0.0.1: the reference parties the UI starts reach the platform's DNP3 devices on
+#   the loopback addresses the showroom uses, and nothing is published beyond this machine.
+# - The tool's own named build volume is not used. icmstack's dnp3-outstation and dnp3-master run binaries from
+#   that volume, and the UI's `cargo build --workspace` must not change them underneath. The crate download cache
+#   (cargo-registry) is shared; it holds sources, not builds. It must exist: build the tool once with its compose file.
+# - Container names and the ownership label are icmstack's, so `icmstack stop` and `down` find them.
+#
+# Variables (icmstack sets them): ICM_TEST_UI_PREFIX, ICM_OWNER_LABEL, ICM_TEST_UI_PORT, ICM_TEST_UI_API_PORT.
+services:
+  frontend-dev:
+    image: ieee-std-1815-2-test-tool-frontend-dev:latest
+    container_name: ${ICM_TEST_UI_PREFIX}-frontend
+    labels:
+      - ${ICM_OWNER_LABEL}
+    network_mode: host
+    networks: !reset []
+    ports: !reset []
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - BACKEND_HOST=127.0.0.1
+      - BACKEND_PORT=${ICM_TEST_UI_API_PORT}
+    command: sh -c "npm install --prefer-offline && npm run dev -- --host 127.0.0.1 --port ${ICM_TEST_UI_PORT} --strictPort"
+    restart: "no"
+
+  backend-dev:
+    image: ieee-std-1815-2-test-tool-backend-dev:latest
+    container_name: ${ICM_TEST_UI_PREFIX}-backend
+    labels:
+      - ${ICM_OWNER_LABEL}
+    network_mode: host
+    networks: !reset []
+    ports: !reset []
+    volumes:
+      - ui-cargo-cache:/app/target
+    environment:
+      - DATA_DIR=/data
+      - RUST_LOG=info
+      - HOST=127.0.0.1
+      - PORT=${ICM_TEST_UI_API_PORT}
+      - CARGO_TARGET_DIR=/app/target
+      - OPENAPI_OUTPUT_PATH=/app/frontend/openapi.json
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${ICM_TEST_UI_API_PORT}/api/health"]
+    restart: "no"
+
+networks: !reset {}
+
+volumes:
+  ui-cargo-cache:
+  cargo-registry:            # the downloaded crates only: shared with the tool's own compose project
+    name: ieee-std-1815-2-test-tool_cargo-registry
+    external: true
