@@ -584,3 +584,26 @@ def test_stop_of_a_component_others_depend_on_says_why_it_was_left_running(stack
     assert code == 0 and 'platform: left running' in text and 'depend on it' in text
     code, status = run(stack['root'], 'status')
     assert 'platform         running' in status
+
+
+def test_driver_install_from_checkouts_installs_dnp3py_before_the_dnp3_proxy(stack, monkeypatch):
+    """The DNP3 proxy needs features of dnp3py that its released versions lack, so in checkout mode dnp3py comes from its
+    checkout, ahead of the proxy and the interface; without a checkout it is left to PyPI."""
+    from icmstack.components.agents import Agent, SPECS
+    tree, modules = stack['root'] / 'modular', stack['root'] / 'modules'
+    for sub in ('drivers/base-driver', 'drivers/interfaces/fake', 'drivers/interfaces/dnp3', 'drivers/platform-driver-agent', 'proxies/dnp3'):
+        (tree / sub).mkdir(parents=True)
+    (modules / 'icm-utils/icm-lib-transforms').mkdir(parents=True)
+    monkeypatch.setenv('VOLTTRON_MODULAR_DRIVERS', str(tree / 'drivers')); monkeypatch.setenv('ICM_MODULES', str(modules))
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {})
+    profile = Profile('default', root=stack['root']); profile.answers.update({'venv': str(stack['venv']), 'volttron_home': str(stack['home']), 'agent_source': 'checkout'}); profile.save()
+    ctx = Context(profile, Answers(profile, yes=True, interactive=True), out=lambda s: None)
+    (modules / 'dnp3py').mkdir()
+    next(Agent(s) for s in SPECS if s.name == 'driver').install(ctx)
+    log = (stack['venv'] / 'pip.log').read_text()
+    assert log.index(f'-e {modules}/dnp3py') < log.index(f'-e {tree}/proxies/dnp3') < log.index(f'-e {tree}/drivers/interfaces/dnp3')
+    (stack['venv'] / 'pip.log').write_text('')
+    (modules / 'dnp3py').rmdir()
+    next(Agent(s) for s in SPECS if s.name == 'driver').install(ctx)
+    assert 'dnp3py' in (stack['venv'] / 'pip.log').read_text() and f'-e {modules}/dnp3py' not in (stack['venv'] / 'pip.log').read_text()

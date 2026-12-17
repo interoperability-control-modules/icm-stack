@@ -27,6 +27,7 @@ def checkout_root(variable: str) -> Path | None:
 EXTRA_CHECKOUTS = {'volttron-lib-base-driver': ('VOLTTRON_MODULAR_DRIVERS', 'base-driver'), 'volttron-lib-fake-driver': ('VOLTTRON_MODULAR_DRIVERS', 'interfaces/fake'),
                    'volttron-lib-modbus-driver': ('VOLTTRON_MODULAR_DRIVERS', 'interfaces/pymodbus'), 'volttron-lib-dnp3-driver': ('VOLTTRON_MODULAR_DRIVERS', 'interfaces/dnp3'),
                    'volttron-lib-ieee2030_5-driver': ('VOLTTRON_MODULAR_DRIVERS', 'interfaces/ieee2030_5'),
+                   'dnp3py': ('ICM_MODULES', 'dnp3py'),
                    'protocol-proxy': ('VOLTTRON_MODULAR_PROXIES', 'protocol-proxy'), 'protocol-proxy-mqtt': ('VOLTTRON_MODULAR_PROXIES', 'mqtt'),
                    'protocol-proxy-modbus': ('VOLTTRON_MODULAR_PROXIES', 'modbus'), 'protocol-proxy-dnp3': ('VOLTTRON_MODULAR_PROXIES', 'dnp3'),
                    'protocol-proxy-ieee2030_5': ('VOLTTRON_MODULAR_PROXIES', 'ieee2030_5'),
@@ -46,8 +47,9 @@ UNRELEASED_LIBS = ICM_LIBS + MODEL_LIBS
 #: driver; one that cannot be installed is reported, not fatal, since the driver runs without it (that protocol's
 #: devices then fail to start).
 #: Proxies before interfaces: each interface requires its proxy by version, which pip can only satisfy from the
-#: environment while the proxies have no release.
-PROTOCOL_PACKAGES = ('protocol-proxy', 'protocol-proxy-modbus', 'protocol-proxy-dnp3', 'protocol-proxy-ieee2030_5',
+#: environment while the proxies have no release. dnp3py before the DNP3 proxy, for the same reason: the proxy needs
+#: features of dnp3py that its released versions lack (it is the library the DNP3 outstation and master are built on).
+PROTOCOL_PACKAGES = ('dnp3py', 'protocol-proxy', 'protocol-proxy-modbus', 'protocol-proxy-dnp3', 'protocol-proxy-ieee2030_5',
                      'volttron-lib-modbus-driver', 'volttron-lib-dnp3-driver', 'volttron-lib-ieee2030_5-driver')
 
 
