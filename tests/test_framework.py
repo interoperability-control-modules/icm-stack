@@ -290,7 +290,7 @@ def test_extra_packages_come_from_checkouts_when_agents_do(stack, monkeypatch):
 
 
 def test_shared_libraries_install_from_the_icm_utils_checkout_before_the_agent(stack, monkeypatch):
-    """The agents depend on icm-lib-transforms and icm-lib-resources; from checkouts those come from icm-utils, with their
+    """The agents depend on interop-cm-lib-transforms and interop-cm-lib-resources; from checkouts those come from icm-utils, with their
     extras, and ahead of the agent so pip never has to resolve them from PyPI."""
     from icmstack.components.agents import Agent, SPECS
     modules = stack['root'] / 'modules'
@@ -354,15 +354,15 @@ def test_stale_platform_project_is_rewritten_from_the_environment_before_start(s
     """A home whose poetry project predates the agents' requirements on the unreleased libraries, or belongs to another
     venv: in checkout mode the start installs the library checkouts editable, writes the project again from the
     environment and drops the lock so the platform re-locks. Otherwise the platform's own ``poetry lock`` fails on
-    icm-lib-resources. A project that already matches the environment keeps its lock."""
+    interop-cm-lib-resources. A project that already matches the environment keeps its lock."""
     from icmstack.components.platform_modular import Platform
     modules = stack['root'] / 'modules'
     for sub in ('icm-utils/icm-lib-transforms', 'icm-utils/icm-lib-resources'):
         (modules / sub).mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(modules))
-    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'icm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
     fresh = ('[tool.poetry]\nname = "volttron"\npackage-mode = false\n\n[tool.poetry.dependencies]\npython = "~3.11.13"\n'
-             f'"icm-lib-transforms" = {{path = "{modules}/icm-utils/icm-lib-transforms", develop = true}}\n'
+             f'"interop-cm-lib-transforms" = {{path = "{modules}/icm-utils/icm-lib-transforms", develop = true}}\n'
              f'"volttron-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
     monkeypatch.setattr('icmstack.venv.PlatformEnv.poetry_project', lambda self, exclude=(): fresh)
     home = stack['home']; home.mkdir(parents=True)
@@ -433,15 +433,15 @@ def test_agent_install_from_checkouts_records_the_libraries_in_the_platform_proj
         (modules / sub).mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(modules))
     monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
-    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'icm-lib-resources': f'{modules}/icm-utils/icm-lib-resources', 'icm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-resources': f'{modules}/icm-utils/icm-lib-resources', 'interop-cm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
     home = stack['home']; home.mkdir(parents=True)
     (home / 'pyproject.toml').write_text('[tool.poetry.dependencies]\npython = "~3.11"\n')
     profile = Profile('default', root=stack['root']); profile.answers.update({'venv': str(stack['venv']), 'volttron_home': str(home), 'agent_source': 'checkout'}); profile.save()
     ctx = Context(profile, Answers(profile, yes=True, interactive=True), out=lambda s: None)
     next(Agent(s) for s in SPECS if s.name == 'resource-bridge').install(ctx)
     text = (home / 'pyproject.toml').read_text()
-    assert '"icm-lib-resources" = {path = ' in text and '"icm-lib-transforms" = {path = ' in text
-    assert text.index('python = ') < text.index('"icm-lib-resources"')
+    assert '"interop-cm-lib-resources" = {path = ' in text and '"interop-cm-lib-transforms" = {path = ' in text
+    assert text.index('python = ') < text.index('"interop-cm-lib-resources"')
 
 
 def test_web_install_keeps_the_existing_admin_user_unless_a_password_is_chosen(stack, monkeypatch):
@@ -461,7 +461,7 @@ def test_web_install_keeps_the_existing_admin_user_unless_a_password_is_chosen(s
 
 
 def test_driver_install_from_checkouts_installs_the_transform_library_before_the_base_driver(stack, monkeypatch):
-    """The base driver's transform column imports icm-lib-transforms, so the library checkout must be in the environment
+    """The base driver's transform column imports interop-cm-lib-transforms, so the library checkout must be in the environment
     before pip resolves the base driver, or pip looks for it on PyPI."""
     from icmstack.components.agents import Agent, SPECS
     tree, modules = stack['root'] / 'modular', stack['root'] / 'modules'

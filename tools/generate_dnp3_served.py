@@ -9,7 +9,7 @@ is kept as it is.
 
     python tools/generate_dnp3_served.py
 
-Needs the interoperability service importable (it carries the builder and the point list through icm-lib-models).
+Needs the interoperability service importable (it carries the builder and the point list through interop-cm-lib-models).
 """
 from __future__ import annotations
 

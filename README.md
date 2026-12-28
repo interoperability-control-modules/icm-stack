@@ -53,7 +53,7 @@ Run the tests with `pytest` after `pip install -e '.[dev]'`.
 `--agent-source checkout` (or the recorded answer) installs the agents from your working copies instead of PyPI:
 `VOLTTRON_MODULAR_DRIVERS` names the modular drivers tree (the proxies are expected beside it) and `ICM_MODULES` the
 directory holding the interoperability repositories, `icm-utils` among them. The shared libraries the agents import
-(`icm-lib-transforms`, `icm-lib-resources` and the `icm-lib-models-*` packages) are then installed editable from
+(`interop-cm-lib-transforms`, `interop-cm-lib-resources` and the `interop-cm-lib-models-*` packages) are then installed editable from
 `icm-utils` and recorded as path dependencies of the platform's own poetry project, so the platform can resolve the
 agents' requirements on them before any release exists. The `dnp3py` checkout, if `ICM_MODULES` has one, is installed
 editable too, ahead of the DNP3 proxy that builds on it; whichever branch it has checked out is what the DNP3 devices run. The project mirrors the environment: when the two differ (a
