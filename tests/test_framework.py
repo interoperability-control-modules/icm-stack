@@ -294,7 +294,7 @@ def test_shared_libraries_install_from_the_icm_utils_checkout_before_the_agent(s
     extras, and ahead of the agent so pip never has to resolve them from PyPI."""
     from icmstack.components.agents import Agent, SPECS
     modules = stack['root'] / 'modules'
-    for sub in ('resource-bridge', 'icm-utils/icm-lib-transforms', 'icm-utils/icm-lib-resources'):
+    for sub in ('resource-bridge', 'icm-utils/interop-cm-lib-transforms', 'icm-utils/interop-cm-lib-resources'):
         (modules / sub).mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(modules))
     monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
@@ -302,8 +302,8 @@ def test_shared_libraries_install_from_the_icm_utils_checkout_before_the_agent(s
     ctx = Context(profile, Answers(profile, yes=True, interactive=True), out=lambda s: None)
     next(Agent(s) for s in SPECS if s.name == 'resource-bridge').install(ctx)
     log = (stack['venv'] / 'pip.log').read_text()
-    transform, resource, agent = (log.index(f'-e {modules}/icm-utils/icm-lib-transforms'),
-                                  log.index(f'-e {modules}/icm-utils/icm-lib-resources[volttron,openfmb]'),
+    transform, resource, agent = (log.index(f'-e {modules}/icm-utils/interop-cm-lib-transforms'),
+                                  log.index(f'-e {modules}/icm-utils/interop-cm-lib-resources[volttron,openfmb]'),
                                   log.index(f'-e {modules}/resource-bridge'))
     assert transform < agent and resource < agent
 
@@ -357,12 +357,12 @@ def test_stale_platform_project_is_rewritten_from_the_environment_before_start(s
     interop-cm-lib-resources. A project that already matches the environment keeps its lock."""
     from icmstack.components.platform_modular import Platform
     modules = stack['root'] / 'modules'
-    for sub in ('icm-utils/icm-lib-transforms', 'icm-utils/icm-lib-resources'):
+    for sub in ('icm-utils/interop-cm-lib-transforms', 'icm-utils/interop-cm-lib-resources'):
         (modules / sub).mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(modules))
-    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-transforms': f'{modules}/icm-utils/interop-cm-lib-transforms'})
     fresh = ('[tool.poetry]\nname = "volttron"\npackage-mode = false\n\n[tool.poetry.dependencies]\npython = "~3.11.13"\n'
-             f'"interop-cm-lib-transforms" = {{path = "{modules}/icm-utils/icm-lib-transforms", develop = true}}\n'
+             f'"interop-cm-lib-transforms" = {{path = "{modules}/icm-utils/interop-cm-lib-transforms", develop = true}}\n'
              f'"volttron-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
     monkeypatch.setattr('icmstack.venv.PlatformEnv.poetry_project', lambda self, exclude=(): fresh)
     home = stack['home']; home.mkdir(parents=True)
@@ -379,8 +379,8 @@ def test_stale_platform_project_is_rewritten_from_the_environment_before_start(s
     assert (home / 'pyproject.toml').read_text() == fresh
     assert not (home / 'poetry.lock').exists()
     log = (stack['venv'] / 'pip.log').read_text()
-    assert f'-e {modules}/icm-utils/icm-lib-resources[volttron,openfmb]' in log, 'the missing checkout is installed'
-    assert f'-e {modules}/icm-utils/icm-lib-transforms' not in log, 'the one already editable from that path is not reinstalled'
+    assert f'-e {modules}/icm-utils/interop-cm-lib-resources[volttron,openfmb]' in log, 'the missing checkout is installed'
+    assert f'-e {modules}/icm-utils/interop-cm-lib-transforms' not in log, 'the one already editable from that path is not reinstalled'
     assert any('environment changed' in line for line in out)
     # the same environment again, with poetry's own formatting of the project: nothing is rewritten, the lock stays
     (home / 'pyproject.toml').write_text(fresh.replace('develop = true', 'develop = true ') + '\n[build-system]\nrequires = ["poetry-core"]\n')
@@ -429,11 +429,11 @@ def test_installed_state_is_per_environment(tmp_path):
 def test_agent_install_from_checkouts_records_the_libraries_in_the_platform_project(stack, monkeypatch):
     from icmstack.components.agents import Agent, SPECS
     modules = stack['root'] / 'modules'
-    for sub in ('resource-bridge', 'icm-utils/icm-lib-transforms', 'icm-utils/icm-lib-resources'):
+    for sub in ('resource-bridge', 'icm-utils/interop-cm-lib-transforms', 'icm-utils/interop-cm-lib-resources'):
         (modules / sub).mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(modules))
     monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
-    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-resources': f'{modules}/icm-utils/icm-lib-resources', 'interop-cm-lib-transforms': f'{modules}/icm-utils/icm-lib-transforms'})
+    monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-resources': f'{modules}/icm-utils/interop-cm-lib-resources', 'interop-cm-lib-transforms': f'{modules}/icm-utils/interop-cm-lib-transforms'})
     home = stack['home']; home.mkdir(parents=True)
     (home / 'pyproject.toml').write_text('[tool.poetry.dependencies]\npython = "~3.11"\n')
     profile = Profile('default', root=stack['root']); profile.answers.update({'venv': str(stack['venv']), 'volttron_home': str(home), 'agent_source': 'checkout'}); profile.save()
@@ -467,7 +467,7 @@ def test_driver_install_from_checkouts_installs_the_transform_library_before_the
     tree, modules = stack['root'] / 'modular', stack['root'] / 'modules'
     for sub in ('drivers/base-driver', 'drivers/interfaces/fake', 'drivers/platform-driver-agent'):
         (tree / sub).mkdir(parents=True)
-    (modules / 'icm-utils/icm-lib-transforms').mkdir(parents=True)
+    (modules / 'icm-utils/interop-cm-lib-transforms').mkdir(parents=True)
     monkeypatch.setenv('VOLTTRON_MODULAR_DRIVERS', str(tree / 'drivers')); monkeypatch.setenv('ICM_MODULES', str(modules))
     monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
     monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {})
@@ -475,7 +475,7 @@ def test_driver_install_from_checkouts_installs_the_transform_library_before_the
     ctx = Context(profile, Answers(profile, yes=True, interactive=True), out=lambda s: None)
     next(Agent(s) for s in SPECS if s.name == 'driver').install(ctx)
     log = (stack['venv'] / 'pip.log').read_text()
-    assert log.index(f'-e {modules}/icm-utils/icm-lib-transforms') < log.index(f'-e {tree}/drivers/base-driver') < log.index(f'-e {tree}/drivers/platform-driver-agent')
+    assert log.index(f'-e {modules}/icm-utils/interop-cm-lib-transforms') < log.index(f'-e {tree}/drivers/base-driver') < log.index(f'-e {tree}/drivers/platform-driver-agent')
 
 
 def test_agent_processes_left_behind_by_a_dead_platform_are_reported_and_stopped(stack):
@@ -593,7 +593,7 @@ def test_driver_install_from_checkouts_installs_dnp3py_before_the_dnp3_proxy(sta
     tree, modules = stack['root'] / 'modular', stack['root'] / 'modules'
     for sub in ('drivers/base-driver', 'drivers/interfaces/fake', 'drivers/interfaces/dnp3', 'drivers/platform-driver-agent', 'proxies/dnp3'):
         (tree / sub).mkdir(parents=True)
-    (modules / 'icm-utils/icm-lib-transforms').mkdir(parents=True)
+    (modules / 'icm-utils/interop-cm-lib-transforms').mkdir(parents=True)
     monkeypatch.setenv('VOLTTRON_MODULAR_DRIVERS', str(tree / 'drivers')); monkeypatch.setenv('ICM_MODULES', str(modules))
     monkeypatch.setattr('icmstack.venv.PlatformEnv.has', lambda self, d: False)
     monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {})

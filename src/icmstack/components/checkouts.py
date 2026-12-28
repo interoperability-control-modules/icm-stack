@@ -31,12 +31,12 @@ EXTRA_CHECKOUTS = {'volttron-lib-base-driver': ('VOLTTRON_MODULAR_DRIVERS', 'bas
                    'protocol-proxy': ('VOLTTRON_MODULAR_PROXIES', 'protocol-proxy'), 'protocol-proxy-mqtt': ('VOLTTRON_MODULAR_PROXIES', 'mqtt'),
                    'protocol-proxy-modbus': ('VOLTTRON_MODULAR_PROXIES', 'modbus'), 'protocol-proxy-dnp3': ('VOLTTRON_MODULAR_PROXIES', 'dnp3'),
                    'protocol-proxy-ieee2030_5': ('VOLTTRON_MODULAR_PROXIES', 'ieee2030_5'),
-                   'interop-cm-lib-transforms': ('ICM_MODULES', 'icm-utils/icm-lib-transforms'),
-                   'interop-cm-lib-resources[volttron,openfmb]': ('ICM_MODULES', 'icm-utils/icm-lib-resources'),
-                   'interop-cm-lib-models-sunspec': ('ICM_MODULES', 'icm-utils/icm-lib-models-sunspec'),
-                   'interop-cm-lib-models-ieee1815-2': ('ICM_MODULES', 'icm-utils/icm-lib-models-ieee1815-2'),
-                   'interop-cm-lib-models-ieee2030-5': ('ICM_MODULES', 'icm-utils/icm-lib-models-ieee2030-5'),
-                   'interop-cm-lib-models-openfmb': ('ICM_MODULES', 'icm-utils/icm-lib-models-openfmb')}
+                   'interop-cm-lib-transforms': ('ICM_MODULES', 'icm-utils/interop-cm-lib-transforms'),
+                   'interop-cm-lib-resources[volttron,openfmb]': ('ICM_MODULES', 'icm-utils/interop-cm-lib-resources'),
+                   'interop-cm-lib-models-sunspec': ('ICM_MODULES', 'icm-utils/interop-cm-lib-models-sunspec'),
+                   'interop-cm-lib-models-ieee1815-2': ('ICM_MODULES', 'icm-utils/interop-cm-lib-models-ieee1815-2'),
+                   'interop-cm-lib-models-ieee2030-5': ('ICM_MODULES', 'icm-utils/interop-cm-lib-models-ieee2030-5'),
+                   'interop-cm-lib-models-openfmb': ('ICM_MODULES', 'icm-utils/interop-cm-lib-models-openfmb')}
 #: The two shared libraries every interoperability agent imports (the service, the Resource Bridge, the bus adapter).
 ICM_LIBS = ('interop-cm-lib-transforms', 'interop-cm-lib-resources[volttron,openfmb]')
 #: The standards' model packages, which the service's format universe and discovery need.
