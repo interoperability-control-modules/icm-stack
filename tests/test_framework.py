@@ -52,10 +52,10 @@ def test_up_minimal_installs_configures_and_starts(stack):
     assert (home / 'pyproject.toml').exists() and '[tool.poetry]' in (home / 'pyproject.toml').read_text()
     vctl_log = (home / 'vctl.log').read_text()
     assert 'install volttron-platform-driver --vip-identity platform.driver --tag driver --start --enable' in vctl_log
-    assert 'install interoperability-service --vip-identity platform.presentation --tag interop --start --enable' in vctl_log
+    assert 'install interop-cm-presentation-service --vip-identity platform.presentation --tag interop --start --enable' in vctl_log
     assert 'authz add agent platform.web --role-names default_rpc_capabilities' in vctl_log
     pip_log = (venv / 'pip.log').read_text()
-    assert 'interoperability-service[discovery,openfmb]' in pip_log and 'volttron-platform-driver' in pip_log
+    assert 'interop-cm-presentation-service[discovery,openfmb]' in pip_log and 'volttron-platform-driver' in pip_log
     ui_args = (venv / 'ui_fake.py.args').read_text()
     assert f'--platform-url https://localhost:{stack["web_port"]}' in ui_args and '--platform-name icmtest' in ui_args
     assert 'fake-device: registered as devices/icm/fake/device1' in text and 'skipped' not in text
@@ -87,13 +87,13 @@ def test_agent_sources(stack, monkeypatch):
     interop = next(Agent(s) for s in SPECS if s.name == 'interop')
     profile = Profile('default', root=stack['root'])
     ctx = Context(profile, Answers(profile, yes=True, interactive=True), out=lambda s: None)
-    assert interop.resolve_source(ctx) == ('interoperability-service[discovery,openfmb]', 'interoperability-service')
+    assert interop.resolve_source(ctx) == ('interop-cm-presentation-service[discovery,openfmb]', 'interop-cm-presentation-service')
     checkout = stack['root'] / 'modules' / 'interoperability_service'; checkout.mkdir(parents=True)
     monkeypatch.setenv('ICM_MODULES', str(stack['root'] / 'modules'))
     ctx = Context(profile, Answers(profile, cli={'agent_source': 'checkout'}, yes=True, interactive=True), out=lambda s: None)
     assert interop.resolve_source(ctx) == (f'-e:{checkout}[discovery,openfmb]', str(checkout))    # the extras ride on the checkout
-    ctx = Context(profile, Answers(profile, cli={'source_interop': 'interoperability-service==0.3'}, yes=True, interactive=True), out=lambda s: None)
-    assert interop.resolve_source(ctx) == ('interoperability-service==0.3', 'interoperability-service')
+    ctx = Context(profile, Answers(profile, cli={'source_interop': 'interop-cm-presentation-service==0.3'}, yes=True, interactive=True), out=lambda s: None)
+    assert interop.resolve_source(ctx) == ('interop-cm-presentation-service==0.3', 'interop-cm-presentation-service')
 
 
 def test_web_url_from_bind(tmp_path):
@@ -363,11 +363,11 @@ def test_stale_platform_project_is_rewritten_from_the_environment_before_start(s
     monkeypatch.setattr('icmstack.venv.PlatformEnv.editable_projects', lambda self: {'interop-cm-lib-transforms': f'{modules}/icm-utils/interop-cm-lib-transforms'})
     fresh = ('[tool.poetry]\nname = "volttron"\npackage-mode = false\n\n[tool.poetry.dependencies]\npython = "~3.11.13"\n'
              f'"interop-cm-lib-transforms" = {{path = "{modules}/icm-utils/interop-cm-lib-transforms", develop = true}}\n'
-             f'"volttron-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
+             f'"interop-cm-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
     monkeypatch.setattr('icmstack.venv.PlatformEnv.poetry_project', lambda self, exclude=(): fresh)
     home = stack['home']; home.mkdir(parents=True)
     (home / 'pyproject.toml').write_text('[tool.poetry]\nname = "volttron"\npackage-mode = false\n\n[tool.poetry.dependencies]\npython = "~3.11.13"\n'
-                                         f'"volttron-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
+                                         f'"interop-cm-message-bus-adapter" = {{path = "{modules}/message-bus-adapter", develop = true}}\n"attrs" = "26.1.0"\n')
     (home / 'poetry.lock').write_text('stale')
     profile = Profile('default', root=stack['root']); profile.answers.update({'venv': str(stack['venv']), 'volttron_home': str(home), 'agent_source': 'checkout', 'instance_name': 'icmtest'}); profile.save()
     out = []
@@ -527,7 +527,7 @@ def test_up_keeps_the_stores_and_up_fresh_empties_them(stack, monkeypatch):
 
 
 def test_agent_from_a_checkout_keeps_the_extras_of_its_released_spec(stack, monkeypatch):
-    """interoperability-service[discovery,openfmb] from a checkout: pip gets the path with those extras (pysunspec2,
+    """interop-cm-presentation-service[discovery,openfmb] from a checkout: pip gets the path with those extras (pysunspec2,
     protobuf), and vctl the plain path."""
     from icmstack.components.agents import Agent, SPECS
     modules = stack['root'] / 'modules'

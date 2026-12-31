@@ -34,7 +34,7 @@ class AgentSpec:
 SPECS = [
     AgentSpec('driver', 'platform.driver', 'driver', 'volttron-platform-driver', ('VOLTTRON_MODULAR_DRIVERS', 'platform-driver-agent'),
               'platform driver agent', extra_packages=('volttron-lib-base-driver', 'volttron-lib-fake-driver'), protocol_packages=PROTOCOL_PACKAGES),
-    AgentSpec('interop', 'platform.presentation', 'interop', 'interoperability-service[discovery,openfmb]', ('ICM_MODULES', 'interoperability_service'),
+    AgentSpec('interop', 'platform.presentation', 'interop', 'interop-cm-presentation-service[discovery,openfmb]', ('ICM_MODULES', 'interoperability_service'),
               'interoperability service agent', extra_packages=ICM_LIBS + MODEL_LIBS),
     AgentSpec('resource-bridge', 'platform.resource_bridge', 'resource_bridge', 'interop-cm-resource-bridge', ('ICM_MODULES', 'resource-bridge'),
               'Resource Bridge agent', extra_packages=ICM_LIBS, wants=('interop', 'driver')),
