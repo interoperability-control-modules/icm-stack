@@ -7,7 +7,10 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
+if sys.version_info >= (3, 11):
+    import tomllib
+else:  # pragma: no cover
+    import tomli as tomllib
 from pathlib import Path
 
 PLATFORM_PACKAGES = ['volttron-core', 'volttron-lib-zmq', 'volttron-lib-auth', 'volttron-lib-web']
