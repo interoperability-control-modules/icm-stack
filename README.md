@@ -46,7 +46,7 @@ pip install -e 'path/to/icm-stack[devices]' # with the pure-Python dummy devices
 icmstack doctor                             # what this machine has and lacks
 ```
 
-Run the tests with `pytest` after `pip install -e '.[dev]'`.
+Run the tests with `pytest` after `pip install -e . --group dev` (pip 25.1 or later) or `poetry install --with dev`.
 
 ### Agents from checkouts
 
