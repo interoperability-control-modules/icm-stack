@@ -5,7 +5,8 @@ the configuration UI, a broker) and the dummy devices used to test and demonstra
 
 ```
 icmstack                      # menu: what is installed and running, pick a component or a preset
-icmstack up [PRESET]          # install and start a preset (minimal, demo, showroom, matrix, ui-dev)
+icmstack up [PRESET]          # install and start a preset (minimal, demo, showroom, matrix, ui-dev); what exists is kept
+icmstack up --fresh [PRESET]  # the same from empty configuration stores: a new set-up rather than a restart
 icmstack down                 # stop everything of the profile, reverse dependency order
 icmstack status               # one line per component
 icmstack start NAME…          # start components (and what they need, after asking)
@@ -30,7 +31,11 @@ the container devices `dnp3-outstation` and `dnp3-master` (the IEEE 1815.2 test 
 `sep2-server` and `sep2-client` (the GridAPPS-D Go implementations, images `sep2server:e2e` and `inverterclient:e2e`).
 Each registers with the platform; the two served-role parties register the device the platform serves for them.
 `icmstack up demo` wires the SunSpec device's readings to an OpenFMB profile on the broker; `up matrix` adds the
-container devices in both roles; `up showroom` runs everything with nothing registered. `icmstack doctor` lists what
+container devices in both roles; `up showroom` runs everything and registers nothing, so the demonstration starts from
+the Devices tab; it leaves the two parties that need a served device (`dnp3-master`, `sep2-client`) for `icmstack start`
+when a path needs them. `up` keeps whatever the agents' stores hold, so stopping and starting a showroom keeps its
+devices; `up --fresh showroom` empties the stores first (after asking; `-y` agrees) for a new demonstration.
+`icmstack doctor` lists what
 the machine has and lacks. The fastlib platform backend is not available yet and says so.
 
 ## Installing
@@ -42,3 +47,19 @@ icmstack doctor                             # what this machine has and lacks
 ```
 
 Run the tests with `pytest` after `pip install -e '.[dev]'`.
+
+### Agents from checkouts
+
+`--agent-source checkout` (or the recorded answer) installs the agents from your working copies instead of PyPI:
+`VOLTTRON_MODULAR_DRIVERS` names the modular drivers tree (the proxies are expected beside it) and `ICM_MODULES` the
+directory holding the interoperability repositories, `icm-utils` among them. The shared libraries the agents import
+(`interop-cm-lib-transforms`, `interop-cm-lib-resources` and the `interop-cm-lib-models-*` packages) are then installed editable from
+`icm-utils` and recorded as path dependencies of the platform's own poetry project, so the platform can resolve the
+agents' requirements on them before any release exists. The `dnp3py` checkout, if `ICM_MODULES` has one, is installed
+editable too, ahead of the DNP3 proxy that builds on it; whichever branch it has checked out is what the DNP3 devices run. The project mirrors the environment: when the two differ (a
+platform home created earlier, a switch to another venv, upgraded packages) the project is written again on the next
+start and re-locked. The installed state is per environment too, so after a venv switch, or a venv deleted and created
+again at the same path, `up` installs everything into the new one; the web admin user already in the platform's home is
+kept, with its password, unless a password is chosen. To start over completely: `icmstack down`, then delete the
+profile directory (`~/.icmstack/<profile>`, which holds VOLTTRON_HOME, certificates, logs and the recorded answers) and
+the venv.

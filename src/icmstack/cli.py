@@ -43,12 +43,14 @@ class Cli:
         answers = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
         add_question_options(answers, self.all_questions())
         s = sub.add_parser('up', parents=[answers], help='install and start a preset'); s.add_argument('preset', nargs='?', default='demo', choices=sorted(PRESETS))
+        s.add_argument('--fresh', action='store_true', help='a fresh set-up: empty the agents\' configuration stores first (after asking), so nothing from an earlier run remains')
         s.add_argument('--with', dest='with_', default='', help='comma-separated optional components to add (rtc, scheduler)')
         sub.add_parser('down', help='stop everything of the profile, reverse dependency order')
         sub.add_parser('status', help='one line per component')
         for name, text in (('start', 'start components, and what they need after asking'), ('stop', 'stop components'), ('restart', 'stop then start'), ('install', 'install only')):
             s = sub.add_parser(name, parents=[answers], help=text); s.add_argument('names', nargs='+')
         s = sub.add_parser('logs', help='the last lines of a component\'s log'); s.add_argument('name'); s.add_argument('-n', '--lines', type=int, default=40)
+        s.add_argument('-f', '--follow', action='store_true', help='keep printing new lines until interrupted')
         s = sub.add_parser('register', parents=[answers], help='write a device\'s registry, device entry and resource into the platform')
         s.add_argument('name'); s.add_argument('--print', dest='print_only', action='store_true', help='only print the device\'s connection details')
         s = sub.add_parser('wire', parents=[answers], help='wire a showcase path (aliases, bridges, bus adapter entries) into the platform')
@@ -146,33 +148,41 @@ class Cli:
         return 0
 
     def do_reset_config(self, ctx, args) -> int:
+        wanted = [i.strip() for i in args.identities.split(',') if i.strip()] if args.identities else None
+        self.reset_stores(ctx, wanted, default=False, label='reset-config')
+        return 0
+
+    def reset_stores(self, ctx, identities: list[str] | None = None, default: bool = False, label: str = 'reset-config', reason: str = '') -> bool:
+        """Empty the agents' configuration stores (all, or the given identities) after asking. With the platform stopped
+        the store is one <identity>.store file per agent under the home, deleted directly; running, vctl does it.
+        Returns whether anything was deleted."""
         from .components.platform_modular import Platform, home_of, vctl
         if not Platform().process(ctx).running():
-            # Stopped platform: the store is one <identity>.store file per agent under the home; delete those directly.
             store = home_of(ctx) / 'configuration_store'
             files = sorted(store.glob('*.store')) if store.is_dir() else []
-            wanted = [i.strip() for i in args.identities.split(',') if i.strip()] if args.identities else None
-            files = [f for f in files if wanted is None or f.stem in wanted]
+            files = [f for f in files if identities is None or f.stem in identities]
             if not files:
-                self.out(f'reset-config: the platform is not running and {store} holds no store files'); return 0
-            if not ctx.answers.confirm(f'The platform is stopped. Delete the store files of {", ".join(f.stem for f in files)} from {store}?', default=False):
-                self.out('reset-config: nothing deleted'); return 0
+                if label == 'reset-config':
+                    self.out(f'{label}: the platform is not running and {store} holds no store files')
+                return False
+            if not ctx.answers.confirm(f'{reason}The platform is stopped. Delete the store files of {", ".join(f.stem for f in files)} from {store}?', default=default):
+                self.out(f'{label}: nothing deleted'); return False
             for f in files:
                 f.unlink(); self.out(f'{f.stem}: store file deleted')
-            return 0
-        if args.identities:
-            identities = [i.strip() for i in args.identities.split(',') if i.strip()]
-        else:
+            return True
+        if identities is None:
             listing = vctl(ctx, 'config', 'list', check=False, timeout=60)
             identities = [l.strip() for l in listing.stdout.splitlines() if l.strip() and not l.startswith('Failed')]
         if not identities:
-            self.out('reset-config: no configuration store has entries'); return 0
-        if not ctx.answers.confirm(f'Delete every configuration entry of {", ".join(identities)}?', default=False):
-            self.out('reset-config: nothing deleted'); return 0
+            if label == 'reset-config':
+                self.out(f'{label}: no configuration store has entries')
+            return False
+        if not ctx.answers.confirm(f'{reason}Delete every configuration entry of {", ".join(identities)}?', default=default):
+            self.out(f'{label}: nothing deleted'); return False
         for identity in identities:
             done = vctl(ctx, 'config', 'delete', identity, '--all', check=False, timeout=120)
             self.out(f'{identity}: {"store wiped" if done.returncode == 0 else "failed: " + done.stdout.strip()[-200:]}')
-        return 0
+        return True
 
     def do_shell(self, ctx, args) -> int:
         self.out(f'export VOLTTRON_HOME={ctx.profile.volttron_home}')
@@ -182,8 +192,12 @@ class Cli:
         return 0
 
     def do_logs(self, ctx, args) -> int:
-        text = self.registry[args.name].logs(ctx, args.lines)
+        component = self.registry[args.name]
+        text = component.logs(ctx, args.lines)
         self.out(text.rstrip('\n') if text else f'{args.name}: no log')
+        if getattr(args, 'follow', False):
+            from .processes import follow_logs
+            follow_logs(component, ctx, self.out, previous=text)
         return 0
 
     def _run(self, ctx, names: list[str], action: str, with_needs: bool = True) -> int:
@@ -199,6 +213,7 @@ class Cli:
                 dependents = [d for d in self.registry.dependents(name) if self.registry[d].status(ctx).running]
                 if dependents and not ctx.answers.confirm(f'{", ".join(dependents)} depend on {name}; stop {name} anyway?', default=False):
                     order.remove(name)
+                    self.out(f'{name}: left running, {", ".join(dependents)} depend on it (stop those first, or answer yes)')
         failures, failed = 0, set()
         # Installs of every component first, then the starts: the web section is then in the platform's config before
         # its first start, and a failed install blocks the starts that would have needed it.
@@ -253,9 +268,15 @@ class Cli:
                 names.append(optional)
         ctx.profile.answers['preset'] = args.preset
         self.out(f'{args.preset}: {preset["description"]}')
+        if getattr(args, 'fresh', False):
+            # A fresh set-up: what earlier runs of this profile left in the agents' stores goes; a plain up starts what exists.
+            self.reset_stores(ctx, default=True, label=args.preset, reason='A fresh set-up starts from empty configuration stores. ')
         # Parties that talk to a device the platform serves start after registration has written that served device.
         late = [n for n in names if getattr(self.registry[n], 'after_register', False)]
-        code = self._run(ctx, [n for n in names if n not in late], 'start')
+        # The dummy devices the driver polls come up first: a driver that starts before its device reads the poll-once
+        # registers (SunSpec scale factors) once, fails, and derives every scaled point from nothing until restarted.
+        early = [n for n in names if n not in late and self.registry[n].group == 'device' and 'driver' not in self.registry[n].needs]
+        code = self._run(ctx, early + [n for n in names if n not in late and n not in early], 'start')
         if preset.get('register'):
             for name in names:
                 if self.registry[name].group == 'device' and name != 'fake-device':    # the fake device registers when started
@@ -280,15 +301,18 @@ class Cli:
     def do_down(self, ctx, args) -> int:
         started = [n for n in ctx.profile.state['started'] if n in self.registry]
         if not started:
-            # Nothing recorded (a deleted profile, a crashed run): still stop what carries this profile's name or home.
+            # Nothing recorded (a deleted profile, a crashed run): still stop what carries this profile's name and this
+            # root's ownership label, or this home. The label matters: another root (a test's) may have a profile of the
+            # same name, and its containers are not ours to remove.
             import subprocess
-            names = subprocess.run(['docker', 'ps', '-aq', '--filter', f'name=^icmstack-{ctx.profile.name}-'], capture_output=True, text=True).stdout.split()
+            from .processes import owned_containers
+            names = owned_containers(ctx.profile)
             if names:
                 subprocess.run(['docker', 'rm', '-f', *names], capture_output=True)
                 self.out(f'stopped {len(names)} container(s) of profile {ctx.profile.name}')
             from .components.platform_modular import Platform
             platform = Platform()
-            if platform.strays(ctx) or platform.process(ctx).running():
+            if platform.strays(ctx) or platform.leftovers(ctx) or platform.process(ctx).running():
                 platform.stop(ctx)
             elif not names:
                 self.out('nothing is recorded as started, and nothing of this profile is running')

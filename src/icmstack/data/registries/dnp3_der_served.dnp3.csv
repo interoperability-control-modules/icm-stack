@@ -1,128 +1,177 @@
-point_name,volttron_point_name,object_group,variation,index,scaling,units,data_source,transform,notes
-DGEN.VMinRtg,AI_2,30,6,2,1,Volts,poll_once,,Nameplate Minimum Voltage Rating
-DGEN.VMaxRtg,AI_3,30,6,3,1,Volts,poll_once,,Nameplate Maximum Voltage Rating
-DGEN.WMaxRtg,AI_4,30,6,4,1,Watts,poll_once,,Nameplate Active Generation Power Rating at Unity Power Factor
-DGEN.WOvPFRtg,AI_6,30,6,6,1,Watts,poll_once,,"Nameplate Active Generation Power Rating at Specified Over-Excited Power Factor, injecting reactive power (as positive vars)"
-DGEN.OvPFRtg,AI_8,30,6,8,1,None,short_poll,,Specified Over-Excited Power Factor
-DGEN.WUnPFRtg,AI_9,30,6,9,1,Watts,poll_once,,"Nameplate Active Generation Power Rating at Specified Under-Excited Power Factor, absorbing reactive power (as negative vars)"
-DSTO.ChaWUnPFRtg,AI_10,30,6,10,1,Watts,poll_once,,Nameplate Active Charging Power Rating at Specified Under-Excited Power Factor
-DGEN.UnPFRtg,AI_11,30,6,11,1,None,short_poll,,Specified Under-Excited Power Factor
-DGEN.IvarMaxRtg,AI_12,30,6,12,1,Vars,poll_once,,Nameplate Reactive Supply (Injection) Power Rating
-DGEN.AvarMaxRtg,AI_13,30,6,13,1,Vars,poll_once,,Nameplate Reactive Absorption Power Rating
-DSTO.ChaVAMaxRtg,AI_15,30,6,15,1,VAs,poll_once,,Nameplate Apparent Charging Power Rating
-DSTO.WhRtg,AI_16,30,6,16,1,Amp-hrs or Watt-hrs,poll_once,,Nameplate Storage Actual Energy Capacity
-DGEN.SuscRtg,AI_21,30,6,21,1,Siemens,short_poll,,Remaining Reactive Susceptance
-DGEN.RegClas.1,AI_22,30,6,22,1,Enum,short_poll,,IEEE 1547 Normal Operating Performance Category
-DGEN.RegClas.2,AI_23,30,6,23,1,Enum,short_poll,,IEEE 1547 Abnormal Operating Performance Category
-DECP.VRef,AI_29,30,6,29,1,Volts,short_poll,,Reference Voltage
-DECP.VRefOfs,AI_30,30,6,30,1,Volts,short_poll,,Reference Voltage Offset
-DGEN.WMax,AI_32,30,6,32,1,Watts,short_poll,,Maximum Active Generation Power
-DGEN.IvarMax,AI_34,30,6,34,1,Vars,short_poll,,Maximum Reactive Injection Power
-DGEN.AvarMax,AI_35,30,6,35,1,Vars,short_poll,,Maximum Reactive Absorption Power
-DSTO.UseSocPct,AI_48,30,6,48,1,Percent,short_poll,,System Usable State of Charge
-DHFW1.HzStr,AI_121,30,6,121,1,Hz,short_poll,,Frequency-Watt High Starting Frequency
-DHFW1.WGra,AI_123,30,6,123,1,Percent watts per percent Hz difference,short_poll,,Frequency-Watt High Discharging / Generating Gradient
-DLFW1.HzStr,AI_125,30,6,125,1,Hz,short_poll,,Frequency-Watt Low Starting Frequency
-DLFW1.WGra,AI_127,30,6,127,1,Percent watts per percent Hz difference,short_poll,,Frequency-Watt Low Discharging / Generating Gradient
-DLFW1.OplTmsMax.1,AI_131,30,6,131,1,Seconds,short_poll,,Frequency-Watt Ramp Up Time Constant
-DHFW1.OplTmsMax.2,AI_132,30,6,132,1,Seconds,short_poll,,Frequency-Watt Ramp Down Time Constant
-DWMX.WLimPct,AI_148,30,6,148,1,Percent of WMax,short_poll,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)"
-DWMN.WLimPct,AI_149,30,6,149,1,Percent of WMax,short_poll,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)"
-DVWC1.EcpRef,AI_246,30,6,246,1,n/a,short_poll,,Volt-Watt Signal Meter ID
-DVWC1.MMXN.Vol,AI_247,30,6,247,1,Volts,short_poll,,Volt-Watt Reference Voltage Input
-DVWC1.VWCrv,AI_248,30,6,248,1,n/a,short_poll,,Volt-Watt Curve Index
-DVAR.VArTgtPct,AI_281,30,6,281,1,Percent,short_poll,,Constant VArs Reactive Power Target
-DFPF.PFGnTgt,AI_288,30,6,288,1,None,short_poll,,Constant Power Factor Setpoint - Generation / Discharging
-DGSMn.InCrv,AI_328,30,6,328,1,n/a,short_poll,,Curve Edit Selector
-SYS.MMXU.Hz,AI_536,30,6,536,1,Hz,short_poll,,System Meter Frequency
-SYS.MMXU.TotW,AI_537,30,6,537,1,Watts,short_poll,,System Meter Active Power
-SYS.MMXU.TotVAr,AI_541,30,6,541,1,Vars,short_poll,,System Meter Reactive Power
-SYS.MMXU.PhV.phsA.mag,AI_547,30,6,547,1,Volts,short_poll,,System Meter Phase A Volts
-SYS.MMXU.PhV.phsA.ang,AI_548,30,6,548,1,Degrees,short_poll,,System Meter Phase A Angle
-SYS.MMXU.PhV.phsB.mag,AI_549,30,6,549,1,Volts,short_poll,,System Meter Phase B Volts
-SYS.MMXU.PhV.phsB.ang,AI_550,30,6,550,1,Degrees,short_poll,,System Meter Phase B Angle
-SYS.MMXU.PhV.phsC.mag,AI_551,30,6,551,1,Volts,short_poll,,System Meter Phase C Volts
-SYS.MMXU.PhV.phsC.ang,AI_552,30,6,552,1,Degrees,short_poll,,System Meter Phase C Angle
-SYS.MMXU.AvPPVPhs,AI_553,30,6,553,1,Volts,short_poll,,System Meter Average Line to Line Voltage
-SYS.MMXU.A.phsA.mag,AI_554,30,6,554,1,Amps,short_poll,,System Meter Current A
-SYS.MMXU.A.phsB.mag,AI_555,30,6,555,1,Amps,short_poll,,System Meter Current B
-SYS.MMXU.A.phsC.mag,AI_556,30,6,556,1,Amps,short_poll,,System Meter Current C
-DHFW3.WGra,AI_590,30,6,590,1,W per Hz,short_poll,,Frequency-Watt Droop High Discharging / Generating Gradient
-DLFW3.WGra,AI_591,30,6,591,1,W per Hz,short_poll,,Frequency-Watt Droop Low Discharging / Generating Gradient
-DHFW3.WMin,AI_592,30,6,592,1,Watts,short_poll,,High Frequency-Watt Droop Minimum Active Power
-DLFW3.WMax,AI_593,30,6,593,1,Watts,short_poll,,Low Frequency-Watt Droop Maximum Active Power
-DWMX.WLimSpt,AI_619,30,6,619,1,Watts,short_poll,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)"
-DWMN.WLimSpt,AI_620,30,6,620,1,Watts,short_poll,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)"
-DVAR.DVar.Tgt,AI_621,30,6,621,1,Vars,short_poll,,Constant Vars using vars as unit
-LCCH1.ChLiv,BI_0,1,2,0,1,,short_poll,,System Communication Error
-CALH.GrAlm,BI_1,1,2,1,1,,short_poll,,System Has Priority 1 Alarms
-DGEN.DEROpSt.disconnectedandavailable,BI_21,1,2,21,1,,short_poll,,DER is Off but Available to Start
-DGEN.DEROpSt.disconnectedandblocked,BI_22,1,2,22,1,,short_poll,,DER is Off and Not Available to Start
-DHVT,BI_31,1,2,31,1,,poll_once,,Supports Low/High Voltage Ride-Through Mode
-DHFT,BI_32,1,2,32,1,,poll_once,,Supports Low/High Frequency Ride-Through Mode
-DHFW,BI_35,1,2,35,1,,poll_once,,Supports Frequency-Watt Mode
-DWMX,BI_36,1,2,36,1,,poll_once,,Supports Active Power Limit Mode
-DVWC,BI_44,1,2,44,1,,poll_once,,Supports Volt-Watt Mode
-DVAR,BI_46,1,2,46,1,,poll_once,,Supports Constant VArs Mode
-DFPF,BI_47,1,2,47,1,,poll_once,,Supports Constant Power Factor Mode
-DVVR,BI_48,1,2,48,1,,poll_once,,Supports Volt-VAr Control Mode
-DWVR,BI_49,1,2,49,1,,poll_once,,Supports Watt-VAr Mode
-DWMX.Mod,BI_69,1,2,69,1,,short_poll,,Operating Mode - Active Power Limit Enabled
-DVWC.Mod,BI_77,1,2,77,1,,short_poll,,Operating Mode - Volt-Watt Enabled
-DVAR.Mod,BI_79,1,2,79,1,,short_poll,,Operating Mode - Constant VArs Enabled
-DFPF.Mod,BI_80,1,2,80,1,,short_poll,,Operating Mode - Constant Power Factor Enabled
-DVVR.Mod,BI_81,1,2,81,1,,short_poll,,Operating Mode - Volt-VAR Control Enabled
-DWVR.Mod,BI_82,1,2,82,1,,short_poll,,Operating Mode - Watt-VAr Enabled
-DHVT.PTOV1.BlkRef,AO_23,40,1,23,1,n/a,short_poll,,Low/High Voltage Ride-Through High Must Trip Curve Index
-DLVT.PTUV1.BlkRef,AO_24,40,1,24,1,n/a,short_poll,,Low/High Voltage Ride-Through Low Must Trip Curve Index
-DHVT.PTOV2.BlkRef,AO_25,40,1,25,1,n/a,short_poll,,Low/High Voltage Ride-Through High Momentary Cessation Curve Index
-DLVT.PTUV2.BlkRef,AO_26,40,1,26,1,n/a,short_poll,,Low/High Voltage Ride-Through Low Momentary Cessation Curve Index
-DHFT.PTOF1.BlkRef,AO_28,40,1,28,1,n/a,short_poll,,Low/High Frequency Ride-Through High Must Trip Curve Index
-DLFT.PTUF1.BlkRef,AO_29,40,1,29,1,n/a,short_poll,,Low/High Frequency Ride-Through Low Must Trip Curve Index
-DHFW1.HzStr,AO_62,40,1,62,1,Hz,short_poll,,Frequency-Watt High Starting Frequency
-DHFW1.WGra,AO_64,40,1,64,1,Percent watts per percent Hz difference,short_poll,,Frequency-Watt High Discharging / Generating Gradient
-DLFW1.HzStr,AO_66,40,1,66,1,Hz,short_poll,,Frequency-Watt Low Starting Frequency
-DLFW1.WGra,AO_68,40,1,68,1,Percent watts per percent Hz difference,short_poll,,Frequency-Watt Low Discharging / Generating  Gradient
-DHFW1.OplTmsMax.1,AO_72,40,1,72,1,Seconds,short_poll,,Frequency-Watt Ramp Up Time Constant
-DHFW1.OplTmsMax.2,AO_73,40,1,73,1,Seconds,short_poll,,Frequency-Watt Ramp Down Time Constant
-DWMX.WLimPct,AO_87,40,1,87,1,Percent of WMax,short_poll,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)"
-DWMN.WLimPct,AO_88,40,1,88,1,Percent of WMax,short_poll,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)"
-DVWC.VWCrv,AO_173,40,1,173,1,n/a,short_poll,,Volt-Watt Curve Index
-DVWC.OplTmsMax.1,AO_175,40,1,175,1,Seconds,short_poll,,Volt-Watt Ramp Up Time Constant
-DVWC.OplTmsMax.2,AO_176,40,1,176,1,Seconds,short_poll,,Volt-Watt Ramp Down Time Constant
-DVAR.VArTgtPct,AO_203,40,1,203,1,Percent,short_poll,,Constant Vars Reactive Power Target
-DFPF.PFGnTgt,AO_210,40,1,210,1,None,short_poll,,Constant Power Factor Setpoint - Generation/Discharging
-DFPF.PFLodTgt,AO_211,40,1,211,1,None,short_poll,,Constant Power Factor Setpoint - Charging
-DVVR.VVArCrv,AO_217,40,1,217,1,n/a,short_poll,,Volt-Var Curve Index
-DVVR.VRefTmms,AO_220,40,1,220,1,Seconds,short_poll,,Volt-Var Autonomous Voltage Reference Adjustment Time Constant
-DGSMn.InCrv,AO_244,40,1,244,1,n/a,short_poll,,Curve Edit Selector
-DGSMn.ModTyp,AO_245,40,1,245,1,Enum,short_poll,,Curve Type
-FMARn.PairArr.NumPts,AO_246,40,1,246,1,n/a,short_poll,,Curve Number of Points
-FMARn.IndpUnits,AO_247,40,1,247,1,Enum,short_poll,,Independent (X-Value) Units for Curve
-FMARn.DepRef,AO_248,40,1,248,1,Enum,short_poll,,Dependent (Y-Value) Units for Curve
-FMARn.PairArr.CrvPts.1.xVal,AO_249,40,1,249,1,Varies,short_poll,,Curve Point 1 X-Value
-FMARn.PairArr.CrvPts.1.yVal,AO_250,40,1,250,1,Varies,short_poll,,Curve Point 1 Y-Value
-FMARn.PairArr.CrvPts.2.xVal,AO_251,40,1,251,1,Varies,short_poll,,Curve Point 2 X-Value
-FMARn.PairArr.CrvPts.2.yVal,AO_252,40,1,252,1,Varies,short_poll,,Curve Point 2 Y-Value
-FMARn.PairArr.CrvPts.3.xVal,AO_253,40,1,253,1,Varies,short_poll,,Curve Point 3 X-Value
-FMARn.PairArr.CrvPts.3.yVal,AO_254,40,1,254,1,Varies,short_poll,,Curve Point 3 Y-Value
-FMARn.PairArr.CrvPts.4.xVal,AO_255,40,1,255,1,Varies,short_poll,,Curve Point 4 X-Value
-FMARn.PairArr.CrvPts.4.yVal,AO_256,40,1,256,1,Varies,short_poll,,Curve Point 4 Y-Value
-DHFW3.WGra,AO_480,40,1,480,1,W per Hz,short_poll,,High Frequency-Watt Droop Upper Gradient
-DLFW3.WGra,AO_481,40,1,481,1,W per Hz,short_poll,,Low Frequency-Watt Droop Lower Gradient
-DHFW3.WMin,AO_482,40,1,482,1,Watts,short_poll,,High Frequency-Watt Droop Minimum Active Power
-DLFW3.WMax,AO_483,40,1,483,1,Watts,short_poll,,Low Frequency-Watt Droop Maximum Active Power
-DWMX.WLimSpt,AO_509,40,1,509,1,Watts,short_poll,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)"
-DWMN.WLimSpt,AO_510,40,1,510,1,Watts,short_poll,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)"
-DVAR.DVar.Tgt,AO_511,40,1,511,1,Vars,short_poll,,Constant Vars using vars as unit
-DGEN.PrmConn,BO_3,10,2,3,1,,short_poll,,System Permission to Start
-DWMX.Mod,BO_17,10,2,17,1,,short_poll,,Enable Active Power Limit Mode
-DVWC.Mod,BO_25,10,2,25,1,,short_poll,,Enable Volt-Watt Mode
-DVAR.Mod,BO_27,10,2,27,1,,short_poll,,Enable Constant Vars Mode
-DFPF.Mod,BO_28,10,2,28,1,,short_poll,,Enable Constant Power Factor Mode
-DVVR.Mod,BO_29,10,2,29,1,,short_poll,,Enable Volt-Var Control Mode
-DVVR.VRefAdjEna,BO_41,10,2,41,1,,short_poll,,Volt-Var Enable Autonomous Voltage Reference Adjustment
-HM1MMTR.SupWh,CTR_5000,20,1,5000,1,,short_poll,,Meter #1 Active Energy Delivered
-HM1MMTR.DmdWh,CTR_5001,20,1,5001,1,,short_poll,,Meter #1 Active Energy Received
-HM1MMTR.SupVArh,CTR_5002,20,1,5002,1,,short_poll,,Meter #1 Reactive Energy Delivered
-HM1MMTR.DmdVArh,CTR_5003,20,1,5003,1,,short_poll,,Meter #1 Reactive Energy Received
+point_name,volttron_point_name,object_group,variation,index,scaling,units,writable,data_source,transform,notes,mux_area,mux_slot,readback_object_group,readback_variation,readback_index,minimum,maximum,remote_writable
+DGEN.VMinRtg,AI_2,30,6,2,0.1,Volts,TRUE,server,,Nameplate Minimum Voltage Rating,,,,,,,,FALSE
+DGEN.VMaxRtg,AI_3,30,6,3,0.1,Volts,TRUE,server,,Nameplate Maximum Voltage Rating,,,,,,,,FALSE
+DGEN.WMaxRtg,AI_4,30,6,4,1.0,Watts,TRUE,server,,Nameplate Active Generation Power Rating at Unity Power Factor,,,,,,,,FALSE
+DGEN.WOvPFRtg,AI_6,30,6,6,1.0,Watts,TRUE,server,,"Nameplate Active Generation Power Rating at Specified Over-Excited Power Factor, injecting reactive power (as positive vars)",,,,,,,,FALSE
+DGEN.OvPFRtg,AI_8,30,6,8,0.01,None,TRUE,server,,Specified Over-Excited Power Factor,,,,,,,,FALSE
+DGEN.WUnPFRtg,AI_9,30,6,9,1.0,Watts,TRUE,server,,"Nameplate Active Generation Power Rating at Specified Under-Excited Power Factor, absorbing reactive power (as negative vars)",,,,,,,,FALSE
+DSTO.ChaWUnPFRtg,AI_10,30,6,10,1.0,Watts,TRUE,server,,Nameplate Active Charging Power Rating at Specified Under-Excited Power Factor,,,,,,,,FALSE
+DGEN.UnPFRtg,AI_11,30,6,11,0.01,None,TRUE,server,,Specified Under-Excited Power Factor,,,,,,,,FALSE
+DGEN.IvarMaxRtg,AI_12,30,6,12,1.0,Vars,TRUE,server,,Nameplate Reactive Supply (Injection) Power Rating,,,,,,,,FALSE
+DGEN.AvarMaxRtg,AI_13,30,6,13,1.0,Vars,TRUE,server,,Nameplate Reactive Absorption Power Rating,,,,,,,,FALSE
+DSTO.ChaVAMaxRtg,AI_15,30,6,15,1.0,VAs,TRUE,server,,Nameplate Apparent Charging Power Rating,,,,,,,,FALSE
+DSTO.WhRtg,AI_16,30,6,16,1.0,Amp-hrs or Watt-hrs,TRUE,server,,Nameplate Storage Actual Energy Capacity,,,,,,,,FALSE
+DGEN.SuscRtg,AI_21,30,6,21,1.0,Siemens,TRUE,server,,Remaining Reactive Susceptance,,,,,,,,FALSE
+DGEN.RegClas.1,AI_22,30,6,22,1.0,Enum,TRUE,server,,IEEE 1547 Normal Operating Performance Category,,,,,,,,FALSE
+DGEN.RegClas.2,AI_23,30,6,23,1.0,Enum,TRUE,server,,IEEE 1547 Abnormal Operating Performance Category,,,,,,,,FALSE
+DECP.VRef,AI_29,30,6,29,0.1,Volts,TRUE,server,,Reference Voltage,,,,,,,,FALSE
+DECP.VRefOfs,AI_30,30,6,30,0.1,Volts,TRUE,server,,Reference Voltage Offset,,,,,,,,FALSE
+DGEN.WMax,AI_32,30,6,32,1.0,Watts,TRUE,server,,Maximum Active Generation Power,,,,,,,,FALSE
+DGEN.IvarMax,AI_34,30,6,34,1.0,Vars,TRUE,server,,Maximum Reactive Injection Power,,,,,,,,FALSE
+DGEN.AvarMax,AI_35,30,6,35,1.0,Vars,TRUE,server,,Maximum Reactive Absorption Power,,,,,,,,FALSE
+DSTO.UseSocPct,AI_48,30,6,48,0.1,Percent,TRUE,server,,System Usable State of Charge,,,,,,,,FALSE
+DHVT.PTOV1.BlkRef,AI_73,30,6,73,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through High Must Trip Curve Index,,,,,,,,FALSE
+DLVT.PTUV1.BlkRef,AI_74,30,6,74,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through Low Must Trip Curve Index,,,,,,,,FALSE
+DHVT.PTOV2.BlkRef,AI_75,30,6,75,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through High Momentary Cessation Curve Index,,,,,,,,FALSE
+DLVT.PTUV2.BlkRef,AI_76,30,6,76,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through Low Momentary Cessation Curve Index,,,,,,,,FALSE
+DHFT.PTOF1.BlkRef,AI_79,30,6,79,1.0,n/a,TRUE,server,,Low/High Frequency Ride-Through High Must Trip Curve Index,,,,,,,,FALSE
+DLFT.PTUF1.BlkRef,AI_80,30,6,80,1.0,n/a,TRUE,server,,Low/High Frequency Ride-Through Low Must Trip Curve Index,,,,,,,,FALSE
+DHFW1.HzStr,AI_121,30,6,121,0.001,Hz,TRUE,server,,Frequency-Watt High Starting Frequency,,,,,,,,FALSE
+DHFW1.WGra,AI_123,30,6,123,0.001,Percent watts per percent Hz difference,TRUE,server,,Frequency-Watt High Discharging / Generating Gradient,,,,,,,,FALSE
+DLFW1.HzStr,AI_125,30,6,125,0.001,Hz,TRUE,server,,Frequency-Watt Low Starting Frequency,,,,,,,,FALSE
+DLFW1.WGra,AI_127,30,6,127,0.001,Percent watts per percent Hz difference,TRUE,server,,Frequency-Watt Low Discharging / Generating Gradient,,,,,,,,FALSE
+DLFW1.OplTmsMax.1,AI_131,30,6,131,1.0,Seconds,TRUE,server,,Frequency-Watt Ramp Up Time Constant,,,,,,,,FALSE
+DHFW1.OplTmsMax.2,AI_132,30,6,132,1.0,Seconds,TRUE,server,,Frequency-Watt Ramp Down Time Constant,,,,,,,,FALSE
+DWMX.WLimPct,AI_148,30,6,148,0.1,Percent of WMax,TRUE,server,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)",,,,,,,,FALSE
+DWMN.WLimPct,AI_149,30,6,149,0.1,Percent of WMax,TRUE,server,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)",,,,,,,,FALSE
+DVWC1.EcpRef,AI_246,30,6,246,1.0,n/a,TRUE,server,,Volt-Watt Signal Meter ID,,,,,,,,FALSE
+DVWC1.MMXN.Vol,AI_247,30,6,247,0.1,Volts,TRUE,server,,Volt-Watt Reference Voltage Input,,,,,,,,FALSE
+DVWC1.VWCrv,AI_248,30,6,248,1.0,n/a,TRUE,server,,Volt-Watt Curve Index,,,,,,,,FALSE
+DVWC1.OplTmsMax.1,AI_251,30,6,251,1.0,Seconds,TRUE,server,,Volt-Watt Ramp Up Time Constant,,,,,,,,FALSE
+DVWC1.OplTmsMax.2,AI_252,30,6,252,1.0,Seconds,TRUE,server,,Volt-Watt Ramp Down Time Constant,,,,,,,,FALSE
+DVAR.VArTgtPct,AI_281,30,6,281,0.1,Percent,TRUE,server,,Constant VArs Reactive Power Target,,,,,,,,FALSE
+DFPF.PFGnTgt,AI_288,30,6,288,0.01,None,TRUE,server,,Constant Power Factor Setpoint - Generation / Discharging,,,,,,,,FALSE
+DFPF.PFLodTgt,AI_289,30,6,289,0.01,None,TRUE,server,,Constant Power Factor Setpoint - Charging,,,,,,,,FALSE
+DVVR.VVArCrv,AI_297,30,6,297,1.0,n/a,TRUE,server,,Volt-VAr Curve Index,,,,,,,,FALSE
+DVVR.VRefTmms,AI_300,30,6,300,1.0,Seconds,TRUE,server,,Volt-VAr Autonomous Voltage Reference Adjustment Time Constant,,,,,,,,FALSE
+SYS.MMXU.Hz,AI_536,30,6,536,1.0,Hz,TRUE,server,,System Meter Frequency,,,,,,,,FALSE
+SYS.MMXU.TotW,AI_537,30,6,537,1.0,Watts,TRUE,server,,System Meter Active Power,,,,,,,,FALSE
+SYS.MMXU.TotVAr,AI_541,30,6,541,1.0,Vars,TRUE,server,,System Meter Reactive Power,,,,,,,,FALSE
+SYS.MMXU.PhV.phsA.mag,AI_547,30,6,547,1.0,Volts,TRUE,server,,System Meter Phase A Volts,,,,,,,,FALSE
+SYS.MMXU.PhV.phsA.ang,AI_548,30,6,548,1.0,Degrees,TRUE,server,,System Meter Phase A Angle,,,,,,,,FALSE
+SYS.MMXU.PhV.phsB.mag,AI_549,30,6,549,1.0,Volts,TRUE,server,,System Meter Phase B Volts,,,,,,,,FALSE
+SYS.MMXU.PhV.phsB.ang,AI_550,30,6,550,1.0,Degrees,TRUE,server,,System Meter Phase B Angle,,,,,,,,FALSE
+SYS.MMXU.PhV.phsC.mag,AI_551,30,6,551,1.0,Volts,TRUE,server,,System Meter Phase C Volts,,,,,,,,FALSE
+SYS.MMXU.PhV.phsC.ang,AI_552,30,6,552,1.0,Degrees,TRUE,server,,System Meter Phase C Angle,,,,,,,,FALSE
+SYS.MMXU.AvPPVPhs,AI_553,30,6,553,1.0,Volts,TRUE,server,,System Meter Average Line to Line Voltage,,,,,,,,FALSE
+SYS.MMXU.A.phsA.mag,AI_554,30,6,554,1.0,Amps,TRUE,server,,System Meter Current A,,,,,,,,FALSE
+SYS.MMXU.A.phsB.mag,AI_555,30,6,555,1.0,Amps,TRUE,server,,System Meter Current B,,,,,,,,FALSE
+SYS.MMXU.A.phsC.mag,AI_556,30,6,556,1.0,Amps,TRUE,server,,System Meter Current C,,,,,,,,FALSE
+DHFW3.WGra,AI_590,30,6,590,1.0,W per Hz,TRUE,server,,Frequency-Watt Droop High Discharging / Generating Gradient,,,,,,,,FALSE
+DLFW3.WGra,AI_591,30,6,591,1.0,W per Hz,TRUE,server,,Frequency-Watt Droop Low Discharging / Generating Gradient,,,,,,,,FALSE
+DHFW3.WMin,AI_592,30,6,592,1.0,Watts,TRUE,server,,High Frequency-Watt Droop Minimum Active Power,,,,,,,,FALSE
+DLFW3.WMax,AI_593,30,6,593,1.0,Watts,TRUE,server,,Low Frequency-Watt Droop Maximum Active Power,,,,,,,,FALSE
+DWMX.WLimSpt,AI_619,30,6,619,1.0,Watts,TRUE,server,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)",,,,,,,,FALSE
+DWMN.WLimSpt,AI_620,30,6,620,1.0,Watts,TRUE,server,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)",,,,,,,,FALSE
+DVAR.DVar.Tgt,AI_621,30,6,621,1.0,Vars,TRUE,server,,Constant Vars using vars as unit,,,,,,,,FALSE
+DECP.VRef,AO_0,40,4,0,0.1,Volts,TRUE,server,,Reference Voltage,,,,,,0.0,214748364.7,TRUE
+DECP.VRefOfs,AO_1,40,4,1,0.1,Volts,TRUE,server,,Reference Voltage Offset,,,,,,-214748364.8,214748364.7,TRUE
+DHVT.PTOV1.BlkRef,AO_23,40,4,23,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through High Must Trip Curve Index,,,,,,0.0,2147483647.0,TRUE
+DLVT.PTUV1.BlkRef,AO_24,40,4,24,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through Low Must Trip Curve Index,,,,,,0.0,2147483647.0,TRUE
+DHVT.PTOV2.BlkRef,AO_25,40,4,25,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through High Momentary Cessation Curve Index,,,,,,0.0,2147483647.0,TRUE
+DLVT.PTUV2.BlkRef,AO_26,40,4,26,1.0,n/a,TRUE,server,,Low/High Voltage Ride-Through Low Momentary Cessation Curve Index,,,,,,0.0,2147483647.0,TRUE
+DHFT.PTOF1.BlkRef,AO_28,40,4,28,1.0,n/a,TRUE,server,,Low/High Frequency Ride-Through High Must Trip Curve Index,,,,,,0.0,2147483647.0,TRUE
+DLFT.PTUF1.BlkRef,AO_29,40,4,29,1.0,n/a,TRUE,server,,Low/High Frequency Ride-Through Low Must Trip Curve Index,,,,,,0.0,2147483647.0,TRUE
+DHFW1.HzStr,AO_62,40,4,62,0.001,Hz,TRUE,server,,Frequency-Watt High Starting Frequency,,,,,,0.0,70.0,TRUE
+DHFW1.WGra,AO_64,40,4,64,0.001,Percent watts per percent Hz difference,TRUE,server,,Frequency-Watt High Discharging / Generating Gradient,,,,,,-2147483.648,2147483.647,TRUE
+DLFW1.HzStr,AO_66,40,4,66,0.001,Hz,TRUE,server,,Frequency-Watt Low Starting Frequency,,,,,,-70.0,0.0,TRUE
+DLFW1.WGra,AO_68,40,4,68,0.001,Percent watts per percent Hz difference,TRUE,server,,Frequency-Watt Low Discharging / Generating  Gradient,,,,,,-2147483.648,2147483.647,TRUE
+DHFW1.OplTmsMax.1,AO_72,40,4,72,1.0,Seconds,TRUE,server,,Frequency-Watt Ramp Up Time Constant,,,,,,0.0,2147483647.0,TRUE
+DHFW1.OplTmsMax.2,AO_73,40,4,73,1.0,Seconds,TRUE,server,,Frequency-Watt Ramp Down Time Constant,,,,,,0.0,2147483647.0,TRUE
+DWMX.WLimPct,AO_87,40,4,87,0.1,Percent of WMax,TRUE,server,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)",,,,,,0.0,100.0,TRUE
+DWMN.WLimPct,AO_88,40,4,88,0.1,Percent of WMax,TRUE,server,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)",,,,,,0.0,100.0,TRUE
+DVWC.EcpRef,AO_172,40,4,172,1.0,n/a,TRUE,server,,Volt-Watt Signal Meter ID,,,,,,0.0,2147483647.0,TRUE
+DVWC.VWCrv,AO_173,40,4,173,1.0,n/a,TRUE,server,,Volt-Watt Curve Index,,,,,,0.0,2147483647.0,TRUE
+DVWC.OplTmsMax.1,AO_175,40,4,175,1.0,Seconds,TRUE,server,,Volt-Watt Ramp Up Time Constant,,,,,,0.0,2147483647.0,TRUE
+DVWC.OplTmsMax.2,AO_176,40,4,176,1.0,Seconds,TRUE,server,,Volt-Watt Ramp Down Time Constant,,,,,,0.0,2147483647.0,TRUE
+DVAR.VArTgtPct,AO_203,40,4,203,0.1,Percent,TRUE,server,,Constant Vars Reactive Power Target,,,,,,-100.0,100.0,TRUE
+DFPF.PFGnTgt,AO_210,40,4,210,0.01,None,TRUE,server,,Constant Power Factor Setpoint - Generation/Discharging,,,,,,0.0,1.0,TRUE
+DFPF.PFLodTgt,AO_211,40,4,211,0.01,None,TRUE,server,,Constant Power Factor Setpoint - Charging,,,,,,0.0,1.0,TRUE
+DVVR.VVArCrv,AO_217,40,4,217,1.0,n/a,TRUE,server,,Volt-Var Curve Index,,,,,,0.0,2147483647.0,TRUE
+DVVR.VRefTmms,AO_220,40,4,220,1.0,Seconds,TRUE,server,,Volt-Var Autonomous Voltage Reference Adjustment Time Constant,,,,,,0.0,2147483647.0,TRUE
+DHFW3.WGra,AO_480,40,4,480,1.0,W per Hz,TRUE,server,,High Frequency-Watt Droop Upper Gradient,,,,,,0.0,100.0,TRUE
+DLFW3.WGra,AO_481,40,4,481,1.0,W per Hz,TRUE,server,,Low Frequency-Watt Droop Lower Gradient,,,,,,0.0,100.0,TRUE
+DHFW3.WMin,AO_482,40,4,482,1.0,Watts,TRUE,server,,High Frequency-Watt Droop Minimum Active Power,,,,,,0.0,100.0,TRUE
+DLFW3.WMax,AO_483,40,4,483,1.0,Watts,TRUE,server,,Low Frequency-Watt Droop Maximum Active Power,,,,,,0.0,100.0,TRUE
+DWMX.WLimSpt,AO_509,40,4,509,1.0,Watts,TRUE,server,,"Active Power Limit Maximum (Pos = Generation, Neg = Consumption)",,,,,,0.0,100.0,TRUE
+DWMN.WLimSpt,AO_510,40,4,510,1.0,Watts,TRUE,server,,"Active Power Limit Minimum (Pos = Generation, Neg = Consumption)",,,,,,0.0,100.0,TRUE
+DVAR.DVar.Tgt,AO_511,40,4,511,1.0,Vars,TRUE,server,,Constant Vars using vars as unit,,,,,,0.0,100.0,TRUE
+LCCH1.ChLiv,BI_0,1,2,0,1.0,,TRUE,server,,System Communication Error,,,,,,,,FALSE
+CALH.GrAlm,BI_1,1,2,1,1.0,,TRUE,server,,System Has Priority 1 Alarms,,,,,,,,FALSE
+DGEN.PrmConn,BI_16,1,2,16,1.0,,TRUE,server,,System Permission to Start Status,,,,,,,,FALSE
+DGEN.DEROpSt.disconnectedandavailable,BI_21,1,2,21,1.0,,TRUE,server,,DER is Off but Available to Start,,,,,,,,FALSE
+DGEN.DEROpSt.disconnectedandblocked,BI_22,1,2,22,1.0,,TRUE,server,,DER is Off and Not Available to Start,,,,,,,,FALSE
+DHVT,BI_31,1,2,31,1.0,,TRUE,server,,Supports Low/High Voltage Ride-Through Mode,,,,,,,,FALSE
+DHFT,BI_32,1,2,32,1.0,,TRUE,server,,Supports Low/High Frequency Ride-Through Mode,,,,,,,,FALSE
+DHFW,BI_35,1,2,35,1.0,,TRUE,server,,Supports Frequency-Watt Mode,,,,,,,,FALSE
+DWMX,BI_36,1,2,36,1.0,,TRUE,server,,Supports Active Power Limit Mode,,,,,,,,FALSE
+DVWC,BI_44,1,2,44,1.0,,TRUE,server,,Supports Volt-Watt Mode,,,,,,,,FALSE
+DVAR,BI_46,1,2,46,1.0,,TRUE,server,,Supports Constant VArs Mode,,,,,,,,FALSE
+DFPF,BI_47,1,2,47,1.0,,TRUE,server,,Supports Constant Power Factor Mode,,,,,,,,FALSE
+DVVR,BI_48,1,2,48,1.0,,TRUE,server,,Supports Volt-VAr Control Mode,,,,,,,,FALSE
+DWVR,BI_49,1,2,49,1.0,,TRUE,server,,Supports Watt-VAr Mode,,,,,,,,FALSE
+DWMX.Mod,BI_69,1,2,69,1.0,,TRUE,server,,Operating Mode - Active Power Limit Enabled,,,,,,,,FALSE
+DVWC.Mod,BI_77,1,2,77,1.0,,TRUE,server,,Operating Mode - Volt-Watt Enabled,,,,,,,,FALSE
+DVAR.Mod,BI_79,1,2,79,1.0,,TRUE,server,,Operating Mode - Constant VArs Enabled,,,,,,,,FALSE
+DFPF.Mod,BI_80,1,2,80,1.0,,TRUE,server,,Operating Mode - Constant Power Factor Enabled,,,,,,,,FALSE
+DVVR.Mod,BI_81,1,2,81,1.0,,TRUE,server,,Operating Mode - Volt-VAR Control Enabled,,,,,,,,FALSE
+DWVR.Mod,BI_82,1,2,82,1.0,,TRUE,server,,Operating Mode - Watt-VAr Enabled,,,,,,,,FALSE
+DVVR.VRefAdjEna,BI_93,1,2,93,1.0,,TRUE,server,,Volt-VAr Enable Autonomous Voltage Reference Adjustment,,,,,,,,FALSE
+MESA.CrvRef,BI_107,1,2,107,1.0,,TRUE,server,,Selected Curve is Referenced by a Mode,,,,,,,,FALSE
+DGEN.PrmConn,BO_3,10,2,3,1.0,,TRUE,server,,System Permission to Start,,,,,,,,TRUE
+DWMX.Mod,BO_17,10,2,17,1.0,,TRUE,server,,Enable Active Power Limit Mode,,,,,,,,TRUE
+DVWC.Mod,BO_25,10,2,25,1.0,,TRUE,server,,Enable Volt-Watt Mode,,,,,,,,TRUE
+DVAR.Mod,BO_27,10,2,27,1.0,,TRUE,server,,Enable Constant Vars Mode,,,,,,,,TRUE
+DFPF.Mod,BO_28,10,2,28,1.0,,TRUE,server,,Enable Constant Power Factor Mode,,,,,,,,TRUE
+DVVR.Mod,BO_29,10,2,29,1.0,,TRUE,server,,Enable Volt-Var Control Mode,,,,,,,,TRUE
+DWVR.Mod,BO_30,10,2,30,1.0,,TRUE,server,,Enable Watt-Var Mode,,,,,,,,TRUE
+DVVR.VRefAdjEna,BO_41,10,2,41,1.0,,TRUE,server,,Volt-Var Enable Autonomous Voltage Reference Adjustment,,,,,,,,TRUE
+DGSMn.InCrv,curve_Selector,40,4,244,1.0,n/a,TRUE,server,,Curve Edit Selector,curve,selector,30,6,328,,,TRUE
+DGSMn.ModTyp,curve1_ModTyp,40,4,245,1.0,Enum,TRUE,server,,Curve Type (stored curve 1),curve,1,30,6,329,,,TRUE
+FMARn.PairArr.NumPts,curve1_NumPts,40,4,246,1.0,n/a,TRUE,server,,Curve Number of Points (stored curve 1),curve,1,30,6,330,,,TRUE
+FMARn.IndpUnits,curve1_IndpUnits,40,4,247,1.0,Enum,TRUE,server,,Independent (X-Value) Units for Curve (stored curve 1),curve,1,30,6,331,,,TRUE
+FMARn.DepRef,curve1_DepRef,40,4,248,1.0,Enum,TRUE,server,,Dependent (Y-Value) Units for Curve (stored curve 1),curve,1,30,6,332,,,TRUE
+FMARn.PairArr.CrvPts.1.xVal,curve1_X1,40,4,249,1.0,Varies,TRUE,server,,Curve Point 1 X-Value (stored curve 1),curve,1,30,6,333,,,TRUE
+FMARn.PairArr.CrvPts.1.yVal,curve1_Y1,40,4,250,0.1,Varies,TRUE,server,,Curve Point 1 Y-Value (stored curve 1),curve,1,30,6,334,,,TRUE
+FMARn.PairArr.CrvPts.2.xVal,curve1_X2,40,4,251,1.0,Varies,TRUE,server,,Curve Point 2 X-Value (stored curve 1),curve,1,30,6,335,,,TRUE
+FMARn.PairArr.CrvPts.2.yVal,curve1_Y2,40,4,252,0.1,Varies,TRUE,server,,Curve Point 2 Y-Value (stored curve 1),curve,1,30,6,336,,,TRUE
+FMARn.PairArr.CrvPts.3.xVal,curve1_X3,40,4,253,1.0,Varies,TRUE,server,,Curve Point 3 X-Value (stored curve 1),curve,1,30,6,337,,,TRUE
+FMARn.PairArr.CrvPts.3.yVal,curve1_Y3,40,4,254,0.1,Varies,TRUE,server,,Curve Point 3 Y-Value (stored curve 1),curve,1,30,6,338,,,TRUE
+FMARn.PairArr.CrvPts.4.xVal,curve1_X4,40,4,255,1.0,Varies,TRUE,server,,Curve Point 4 X-Value (stored curve 1),curve,1,30,6,339,,,TRUE
+FMARn.PairArr.CrvPts.4.yVal,curve1_Y4,40,4,256,0.1,Varies,TRUE,server,,Curve Point 4 Y-Value (stored curve 1),curve,1,30,6,340,,,TRUE
+DGSMn.ModTyp,curve2_ModTyp,40,4,245,1.0,Enum,TRUE,server,,Curve Type (stored curve 2),curve,2,30,6,329,,,TRUE
+FMARn.PairArr.NumPts,curve2_NumPts,40,4,246,1.0,n/a,TRUE,server,,Curve Number of Points (stored curve 2),curve,2,30,6,330,,,TRUE
+FMARn.IndpUnits,curve2_IndpUnits,40,4,247,1.0,Enum,TRUE,server,,Independent (X-Value) Units for Curve (stored curve 2),curve,2,30,6,331,,,TRUE
+FMARn.DepRef,curve2_DepRef,40,4,248,1.0,Enum,TRUE,server,,Dependent (Y-Value) Units for Curve (stored curve 2),curve,2,30,6,332,,,TRUE
+FMARn.PairArr.CrvPts.1.xVal,curve2_X1,40,4,249,1.0,Varies,TRUE,server,,Curve Point 1 X-Value (stored curve 2),curve,2,30,6,333,,,TRUE
+FMARn.PairArr.CrvPts.1.yVal,curve2_Y1,40,4,250,0.1,Varies,TRUE,server,,Curve Point 1 Y-Value (stored curve 2),curve,2,30,6,334,,,TRUE
+FMARn.PairArr.CrvPts.2.xVal,curve2_X2,40,4,251,1.0,Varies,TRUE,server,,Curve Point 2 X-Value (stored curve 2),curve,2,30,6,335,,,TRUE
+FMARn.PairArr.CrvPts.2.yVal,curve2_Y2,40,4,252,0.1,Varies,TRUE,server,,Curve Point 2 Y-Value (stored curve 2),curve,2,30,6,336,,,TRUE
+FMARn.PairArr.CrvPts.3.xVal,curve2_X3,40,4,253,1.0,Varies,TRUE,server,,Curve Point 3 X-Value (stored curve 2),curve,2,30,6,337,,,TRUE
+FMARn.PairArr.CrvPts.3.yVal,curve2_Y3,40,4,254,0.1,Varies,TRUE,server,,Curve Point 3 Y-Value (stored curve 2),curve,2,30,6,338,,,TRUE
+FMARn.PairArr.CrvPts.4.xVal,curve2_X4,40,4,255,1.0,Varies,TRUE,server,,Curve Point 4 X-Value (stored curve 2),curve,2,30,6,339,,,TRUE
+FMARn.PairArr.CrvPts.4.yVal,curve2_Y4,40,4,256,0.1,Varies,TRUE,server,,Curve Point 4 Y-Value (stored curve 2),curve,2,30,6,340,,,TRUE
+DGSMn.ModTyp,curve3_ModTyp,40,4,245,1.0,Enum,TRUE,server,,Curve Type (stored curve 3),curve,3,30,6,329,,,TRUE
+FMARn.PairArr.NumPts,curve3_NumPts,40,4,246,1.0,n/a,TRUE,server,,Curve Number of Points (stored curve 3),curve,3,30,6,330,,,TRUE
+FMARn.IndpUnits,curve3_IndpUnits,40,4,247,1.0,Enum,TRUE,server,,Independent (X-Value) Units for Curve (stored curve 3),curve,3,30,6,331,,,TRUE
+FMARn.DepRef,curve3_DepRef,40,4,248,1.0,Enum,TRUE,server,,Dependent (Y-Value) Units for Curve (stored curve 3),curve,3,30,6,332,,,TRUE
+FMARn.PairArr.CrvPts.1.xVal,curve3_X1,40,4,249,1.0,Varies,TRUE,server,,Curve Point 1 X-Value (stored curve 3),curve,3,30,6,333,,,TRUE
+FMARn.PairArr.CrvPts.1.yVal,curve3_Y1,40,4,250,0.1,Varies,TRUE,server,,Curve Point 1 Y-Value (stored curve 3),curve,3,30,6,334,,,TRUE
+FMARn.PairArr.CrvPts.2.xVal,curve3_X2,40,4,251,1.0,Varies,TRUE,server,,Curve Point 2 X-Value (stored curve 3),curve,3,30,6,335,,,TRUE
+FMARn.PairArr.CrvPts.2.yVal,curve3_Y2,40,4,252,0.1,Varies,TRUE,server,,Curve Point 2 Y-Value (stored curve 3),curve,3,30,6,336,,,TRUE
+FMARn.PairArr.CrvPts.3.xVal,curve3_X3,40,4,253,1.0,Varies,TRUE,server,,Curve Point 3 X-Value (stored curve 3),curve,3,30,6,337,,,TRUE
+FMARn.PairArr.CrvPts.3.yVal,curve3_Y3,40,4,254,0.1,Varies,TRUE,server,,Curve Point 3 Y-Value (stored curve 3),curve,3,30,6,338,,,TRUE
+FMARn.PairArr.CrvPts.4.xVal,curve3_X4,40,4,255,1.0,Varies,TRUE,server,,Curve Point 4 X-Value (stored curve 3),curve,3,30,6,339,,,TRUE
+FMARn.PairArr.CrvPts.4.yVal,curve3_Y4,40,4,256,0.1,Varies,TRUE,server,,Curve Point 4 Y-Value (stored curve 3),curve,3,30,6,340,,,TRUE
+DGSMn.ModTyp,curve4_ModTyp,40,4,245,1.0,Enum,TRUE,server,,Curve Type (stored curve 4),curve,4,30,6,329,,,TRUE
+FMARn.PairArr.NumPts,curve4_NumPts,40,4,246,1.0,n/a,TRUE,server,,Curve Number of Points (stored curve 4),curve,4,30,6,330,,,TRUE
+FMARn.IndpUnits,curve4_IndpUnits,40,4,247,1.0,Enum,TRUE,server,,Independent (X-Value) Units for Curve (stored curve 4),curve,4,30,6,331,,,TRUE
+FMARn.DepRef,curve4_DepRef,40,4,248,1.0,Enum,TRUE,server,,Dependent (Y-Value) Units for Curve (stored curve 4),curve,4,30,6,332,,,TRUE
+FMARn.PairArr.CrvPts.1.xVal,curve4_X1,40,4,249,1.0,Varies,TRUE,server,,Curve Point 1 X-Value (stored curve 4),curve,4,30,6,333,,,TRUE
+FMARn.PairArr.CrvPts.1.yVal,curve4_Y1,40,4,250,0.1,Varies,TRUE,server,,Curve Point 1 Y-Value (stored curve 4),curve,4,30,6,334,,,TRUE
+FMARn.PairArr.CrvPts.2.xVal,curve4_X2,40,4,251,1.0,Varies,TRUE,server,,Curve Point 2 X-Value (stored curve 4),curve,4,30,6,335,,,TRUE
+FMARn.PairArr.CrvPts.2.yVal,curve4_Y2,40,4,252,0.1,Varies,TRUE,server,,Curve Point 2 Y-Value (stored curve 4),curve,4,30,6,336,,,TRUE
+FMARn.PairArr.CrvPts.3.xVal,curve4_X3,40,4,253,1.0,Varies,TRUE,server,,Curve Point 3 X-Value (stored curve 4),curve,4,30,6,337,,,TRUE
+FMARn.PairArr.CrvPts.3.yVal,curve4_Y3,40,4,254,0.1,Varies,TRUE,server,,Curve Point 3 Y-Value (stored curve 4),curve,4,30,6,338,,,TRUE
+FMARn.PairArr.CrvPts.4.xVal,curve4_X4,40,4,255,1.0,Varies,TRUE,server,,Curve Point 4 X-Value (stored curve 4),curve,4,30,6,339,,,TRUE
+FMARn.PairArr.CrvPts.4.yVal,curve4_Y4,40,4,256,0.1,Varies,TRUE,server,,Curve Point 4 Y-Value (stored curve 4),curve,4,30,6,340,,,TRUE

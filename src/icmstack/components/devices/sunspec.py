@@ -7,6 +7,7 @@ from pathlib import Path
 from ...processes import ManagedProcess, port_open, wait_for
 from ...prompts import Question
 from ..base import Component, Context, NotReady, Status
+from ...site import Q_NOMINAL_FREQUENCY
 
 DATA = Path(__file__).resolve().parents[2] / 'data' / 'registries'
 
@@ -26,7 +27,7 @@ class SunSpecDevice(Component):
     Q_LIVE = Question('sunspec_live', 'Move the inverter\'s meter readings along slow waves (no: static registry defaults)', default=True, kind='bool')
 
     def questions(self):
-        return [self.Q_HOST, self.Q_PORT, self.Q_UNIT, self.Q_REGISTRY, self.Q_TOPIC, self.Q_LIVE]
+        return [self.Q_HOST, self.Q_PORT, self.Q_UNIT, self.Q_REGISTRY, self.Q_TOPIC, self.Q_LIVE, Q_NOMINAL_FREQUENCY]
 
     def install(self, ctx: Context) -> None:
         try:
@@ -78,6 +79,7 @@ class SunSpecDevice(Component):
         and its transforms to and from the SunSpec hub declared in the service (bundled with the registry)."""
         import json
         from ...platform_config import canonical_mapping, device_entry, merge_service_config, store_csv, store_json
+        from ...site import device_parameters
         from ..platform_modular import Platform
         if not Platform().process(ctx).running():
             raise NotReady('the platform is not running')
@@ -97,5 +99,5 @@ class SunSpecDevice(Component):
             spec = json.loads(declaration.read_text())
             formats, transforms = spec.get('formats', {}), spec.get('transforms', [])
             data_format = next(iter(formats), data_format)
-        merge_service_config(ctx, 'platform.presentation', formats, transforms, [canonical_mapping(topic, data_format)])
+        merge_service_config(ctx, 'platform.presentation', formats, transforms, [canonical_mapping(topic, data_format, parameters=device_parameters(ctx))])
         ctx.out(f'sunspec-device: registered as devices/{topic} (registry {registry_name}, resource {topic} in format {data_format})')

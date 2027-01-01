@@ -6,11 +6,11 @@ from .platform_modular import Platform, Web
 from .ui import UI
 from .devices.sunspec import SunSpecDevice
 from .devices.simple import FakeDevice, ModbusSim, OpenFmbParty
-from .devices.containers import Dnp3Master, Dnp3Outstation, Sep2Client, Sep2Server
+from .devices.containers import Dnp3Master, Dnp3Outstation, Dnp3TestUi, Sep2Client, Sep2Server
 
 
 def default_registry() -> Registry:
-    return Registry([Platform(), Web(), *agent_components(), UI(), Broker(), SunSpecDevice(), ModbusSim(), OpenFmbParty(), FakeDevice(), Dnp3Outstation(), Dnp3Master(), Sep2Server(), Sep2Client()])
+    return Registry([Platform(), Web(), *agent_components(), UI(), Broker(), SunSpecDevice(), ModbusSim(), OpenFmbParty(), FakeDevice(), Dnp3Outstation(), Dnp3Master(), Dnp3TestUi(), Sep2Server(), Sep2Client()])
 
 
 __all__ = ['Component', 'Context', 'NotReady', 'Registry', 'Status', 'default_registry']

@@ -2,7 +2,6 @@
 checkout with --agent-source checkout or --source NAME=PATH_OR_SPEC), then registered with vctl install --enable."""
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,27 +9,12 @@ from pathlib import Path
 from ..processes import wait_for
 from ..prompts import Question
 from .base import Component, Context, NotReady, Status
-from .platform_modular import Platform, env_of, vctl
+from .checkouts import EXTRA_CHECKOUTS, ICM_LIBS, MODEL_LIBS, PROTOCOL_PACKAGES, checkout_root, split_extras  # noqa: F401  (ICM_LIBS, MODEL_LIBS: the specs below and the tests)
+from .platform_modular import Platform, ensure_checkout_libraries, env_of, record_checkouts, vctl
 
 Q_SOURCE = Question('agent_source', 'Install the agents from PyPI releases (pypi) or from your checkouts under $ICM_MODULES and $VOLTTRON_MODULAR_DRIVERS (checkout)',
                     default='pypi', kind='choice', choices=('pypi', 'checkout'),
                     help='One agent can be taken from elsewhere with --source-<agent> PATH_OR_REQUIREMENT (a directory, a wheel or a pip requirement); that is not asked.')
-
-
-def checkout_root(variable: str) -> Path | None:
-    for name in ((variable, 'DER_CONTROL_MODULES') if variable == 'ICM_MODULES' else (variable,)):
-        if os.environ.get(name):
-            return Path(os.environ[name]).expanduser()
-    if variable == 'VOLTTRON_MODULAR_PROXIES' and os.environ.get('VOLTTRON_MODULAR_DRIVERS'):
-        sibling = Path(os.environ['VOLTTRON_MODULAR_DRIVERS']).expanduser().parent / 'proxies'    # the modular tree: drivers/ next to proxies/
-        if sibling.is_dir():
-            return sibling
-    return None
-
-
-#: Libraries the agents need beyond their own package, and where their checkouts live when installing from source.
-EXTRA_CHECKOUTS = {'volttron-lib-base-driver': ('VOLTTRON_MODULAR_DRIVERS', 'base-driver'), 'volttron-lib-fake-driver': ('VOLTTRON_MODULAR_DRIVERS', 'interfaces/fake'),
-                   'protocol-proxy': ('VOLTTRON_MODULAR_PROXIES', 'protocol-proxy'), 'protocol-proxy-mqtt': ('VOLTTRON_MODULAR_PROXIES', 'mqtt')}
 
 
 @dataclass
@@ -42,19 +26,20 @@ class AgentSpec:
     checkout: tuple[str, str]         # (variable, subdirectory)
     description: str
     extra_packages: tuple[str, ...] = ()
+    protocol_packages: tuple[str, ...] = ()   # interfaces and proxies of the protocols; best effort, see PROTOCOL_PACKAGES
     wants: tuple[str, ...] = ()
     optional: bool = False
 
 
 SPECS = [
     AgentSpec('driver', 'platform.driver', 'driver', 'volttron-platform-driver', ('VOLTTRON_MODULAR_DRIVERS', 'platform-driver-agent'),
-              'platform driver agent', extra_packages=('volttron-lib-base-driver', 'volttron-lib-fake-driver')),
+              'platform driver agent', extra_packages=('volttron-lib-base-driver', 'volttron-lib-fake-driver'), protocol_packages=PROTOCOL_PACKAGES),
     AgentSpec('interop', 'platform.presentation', 'interop', 'interoperability-service[discovery,openfmb]', ('ICM_MODULES', 'interoperability_service'),
-              'interoperability service agent'),
+              'interoperability service agent', extra_packages=ICM_LIBS + MODEL_LIBS),
     AgentSpec('resource-bridge', 'platform.resource_bridge', 'resource_bridge', 'volttron-resource-bridge', ('ICM_MODULES', 'resource-bridge'),
-              'Resource Bridge agent', wants=('interop', 'driver')),
+              'Resource Bridge agent', extra_packages=ICM_LIBS, wants=('interop', 'driver')),
     AgentSpec('bus-adapter', 'platform.bus_adapter', 'bus_adapter', 'volttron-message-bus-adapter', ('ICM_MODULES', 'message-bus-adapter'),
-              'message bus adapter agent', extra_packages=('protocol-proxy', 'protocol-proxy-mqtt'), wants=('broker', 'interop')),
+              'message bus adapter agent', extra_packages=ICM_LIBS + ('protocol-proxy', 'protocol-proxy-mqtt'), wants=('broker', 'interop')),
     AgentSpec('rtc', 'icm.rtc', 'rtc', 'volttron-realtime-control', ('ICM_MODULES', 'rtc_agent'), 'real-time control agent (optional)', wants=('interop',), optional=True),
     AgentSpec('scheduler', 'platform.scheduler', 'scheduler', 'volttron-scheduler', ('ICM_MODULES', 'scheduler'), 'scheduler agent (optional)', optional=True),
 ]
@@ -82,44 +67,69 @@ class Agent(Component):
         q = self.source_question()
         settled, explicit = ctx.answers.settled(q)
         explicit = explicit if settled else ctx.profile.answers.get(q.key)
+        # A directory source keeps the extras of the released spec ("[discovery,openfmb]"): the agent's optional
+        # dependencies are the same whichever copy of it is installed, and pip accepts them on an editable path.
+        _, extras = split_extras(self.spec.package)
         if explicit:
             path = Path(explicit).expanduser()
             if path.is_dir():
-                return f'-e:{path}', str(path)
+                return f'-e:{path}{extras}', str(path)
             return explicit, explicit if explicit.endswith('.whl') else re.split(r'[\[=<>!~;]', explicit)[0]
         if ctx.answers.ask(Q_SOURCE) == 'checkout':
             root = checkout_root(self.spec.checkout[0])
             if root is None or not (root / self.spec.checkout[1]).is_dir():
                 raise NotReady(f'{self.spec.name}: set {self.spec.checkout[0]} to a directory holding {self.spec.checkout[1]}, or pass --{self.source_question().key.replace("_", "-")}')
             path = root / self.spec.checkout[1]
-            return f'-e:{path}', str(path)
+            return f'-e:{path}{extras}', str(path)
         return self.spec.package, re.split(r'[\[=<>!~;]', self.spec.package)[0]
 
     def install(self, ctx: Context) -> None:
         pip_spec, _ = self.resolve_source(ctx)
         env = env_of(ctx)
+        if ctx.profile.answers.get('agent_source') == 'checkout':
+            # From checkouts, the libraries must come from the checkouts too, and before the agent: a released copy of
+            # the base driver next to a checkout of the platform driver is a version mismatch (the driver then fails at
+            # start-up), and a library that has no release yet cannot be resolved by the agent's own install at all.
+            # The unreleased libraries come first of all: the base driver's transform column imports interop-cm-lib-transforms.
+            ensure_checkout_libraries(ctx, env, ctx.out)
+            for package in self.spec.extra_packages:
+                variable, subdir = EXTRA_CHECKOUTS.get(package, (None, None))
+                root = checkout_root(variable) if variable else None
+                base, extras = re.split(r'(?=\[)', package, maxsplit=1) if '[' in package else (package, '')
+                if root is not None and (root / subdir).is_dir():
+                    env.pip_install([str(root / subdir) + extras], ctx.out, editable=True)
+                elif not env.has(base):
+                    ctx.out(f'{self.name}: no checkout found for {package} ({variable or "no variable"}); installing it from PyPI')
+                    env.pip_install([package], ctx.out)
+            # The platform's poetry project must know the library checkouts too, or vctl install's poetry add cannot
+            # resolve the agent's requirements on them.
+            record_checkouts(ctx, env, ctx.out)
         if pip_spec.startswith('-e:'):
             env.pip_install([pip_spec[3:]], ctx.out, editable=True)
         else:
             env.pip_install([pip_spec], ctx.out)
-        if ctx.profile.answers.get('agent_source') == 'checkout':
-            # From checkouts, the libraries must come from the checkouts too: a released copy of the base driver next
-            # to a checkout of the platform driver is a version mismatch (the driver then fails at start-up).
-            for package in self.spec.extra_packages:
-                variable, subdir = EXTRA_CHECKOUTS.get(package, (None, None))
-                root = checkout_root(variable) if variable else None
-                if root is not None and (root / subdir).is_dir():
-                    env.pip_install([str(root / subdir)], ctx.out, editable=True)
-                elif not env.has(re.split(r'\[', package)[0]):
-                    ctx.out(f'{self.name}: no checkout found for {package} ({variable or "no variable"}); installing it from PyPI')
-                    env.pip_install([package], ctx.out)
-        else:
+        if ctx.profile.answers.get('agent_source') != 'checkout':
             missing = [p for p in self.spec.extra_packages if not env.has(re.split(r'\[', p)[0])]
             if missing:
                 env.pip_install(missing, ctx.out)
+        self._install_protocols(ctx, env)
         if env.has_exe('protocol-proxy-manifests'):
             env.run(['protocol-proxy-manifests', 'export'], check=False)
         ctx.out(f'{self.name}: installed in {env.path}')
+
+    def _install_protocols(self, ctx: Context, env) -> None:
+        """The protocol interfaces and proxies: from their checkouts in checkout mode, else from PyPI; failures reported."""
+        from_checkouts = ctx.profile.answers.get('agent_source') == 'checkout'
+        for package in self.spec.protocol_packages:
+            variable, subdir = EXTRA_CHECKOUTS.get(package, (None, None))
+            root = checkout_root(variable) if (from_checkouts and variable) else None
+            try:
+                if root is not None and (root / subdir).is_dir():
+                    env.pip_install([str(root / subdir)], ctx.out, editable=True)
+                elif not env.has(package):
+                    env.pip_install([package], ctx.out)
+            except Exception as e:      # the driver runs without this protocol; its devices will say what is missing
+                ctx.out(f'{self.name}: {package} not installed ({str(e).strip().splitlines()[-1][:160]}); devices of that protocol will not start')
 
     def registered(self, ctx: Context) -> str | None:
         """'running', 'stopped' or None when vctl does not list the identity (or the platform is down)."""

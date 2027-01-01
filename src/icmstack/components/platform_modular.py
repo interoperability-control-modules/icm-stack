@@ -1,6 +1,7 @@
 """The platform on modular VOLTTRON (volttron-core, ZMQ, auth on) and its web service, run from a Python environment."""
 from __future__ import annotations
 
+import json
 import re
 import secrets
 import time
@@ -8,11 +9,11 @@ from pathlib import Path
 
 from ..processes import ManagedProcess, port_open, processes_with_env, stop_pid, wait_for
 from ..prompts import Question
-from ..venv import PLATFORM_PACKAGES, POETRY_LOCAL_CONFIG, PlatformEnv
+from ..venv import PLATFORM_PACKAGES, POETRY_EXCLUDE, POETRY_LOCAL_CONFIG, PlatformEnv, add_path_dependencies, same_dependencies
 from .base import Component, Context, NotReady, Status
 
 RPC_ALLOW_LIST = [
-    'platform.presentation: resolve, list_formats, list_transforms, describe_transform, chain_report, compile_pattern, edge_report, preview, check_references, discover',
+    'platform.presentation: resolve, list_formats, list_transforms, describe_transform, chain_report, compile_pattern, edge_report, preview, check_references, discover, dnp3_functions, driver_health, driver_status',
     'platform.resource_bridge: statistics',
 ]
 
@@ -59,6 +60,59 @@ def vctl(ctx: Context, *args: str, check: bool = True, timeout: float = 300):
     return env_of(ctx).run(['vctl', *args], env={'VOLTTRON_HOME': str(home_of(ctx))}, check=check, timeout=timeout)
 
 
+def ensure_platform_packages(env: PlatformEnv, out=print) -> None:
+    """The platform packages the environment lacks (a venv that has volttron-core from a library's extra is not a
+    platform yet)."""
+    missing = [package for package in PLATFORM_PACKAGES if not env.has(package)]
+    if missing:
+        env.pip_install(missing, out)
+
+
+def ensure_checkout_libraries(ctx: Context, env: PlatformEnv, out=print) -> None:
+    """Checkout mode: the unreleased libraries are installed editable from their checkouts. Neither pip resolving an
+    agent nor the platform's poetry project can find them on PyPI."""
+    if ctx.profile.answers.get('agent_source') != 'checkout':
+        return
+    from .checkouts import install_library_checkouts
+    installed = install_library_checkouts(env, out)
+    if installed:
+        out(f'platform: {", ".join(installed)} installed editable from their checkouts')
+
+
+def record_checkouts(ctx: Context, env: PlatformEnv, out=print) -> None:
+    """Before an agent install from checkouts, while the platform runs: the libraries are in the environment and are path
+    dependencies of the platform's poetry project, which ``vctl install`` extends with ``poetry add`` and which would
+    otherwise try to resolve the agent's requirements on them from PyPI."""
+    if ctx.profile.answers.get('agent_source') != 'checkout':
+        return
+    ensure_checkout_libraries(ctx, env, out)
+    pyproject = home_of(ctx) / 'pyproject.toml'
+    if not pyproject.exists():
+        return
+    projects = {name: path for name, path in env.editable_projects().items() if name not in POETRY_EXCLUDE and name != 'volttron'}
+    written = add_path_dependencies(pyproject, projects)
+    if written:
+        (pyproject.parent / 'poetry.lock').unlink(missing_ok=True)
+        out(f'platform: {", ".join(written)} recorded as path dependencies of the platform\'s poetry project')
+
+
+def refresh_poetry_project(env: PlatformEnv, home: Path, out=print) -> bool:
+    """The platform's poetry project mirrors the environment it runs in. When the environment's distributions differ
+    from what the project declares (another venv, packages added or upgraded, a library that gained a checkout), the
+    project is written again from the environment and loses its lock file, so the platform re-locks it on start
+    instead of failing to resolve the old declarations. Agents the platform added are editable installs or pinned
+    releases of the environment, so they stay. Returns whether the project changed."""
+    pyproject = home / 'pyproject.toml'
+    fresh = env.poetry_project()
+    if pyproject.exists() and same_dependencies(pyproject.read_text(), fresh):
+        return False
+    (home / 'poetry.toml').write_text(POETRY_LOCAL_CONFIG)
+    pyproject.write_text(fresh)
+    (home / 'poetry.lock').unlink(missing_ok=True)
+    out('platform: the environment changed since the platform recorded it; the project is written again and re-locks on start (a minute or two)')
+    return True
+
+
 def write_config(ctx: Context) -> Path:
     """``$VOLTTRON_HOME/config`` from the recorded answers: the platform section, and the web section once web is installed."""
     a = ctx.profile.answers
@@ -98,8 +152,7 @@ class Platform(Component):
         env = PlatformEnv(ctx.answers.ask(PlatformQuestions.venv(ctx)))
         if not env.exists():
             env.create(ctx.out)
-        if not env.has('volttron-core'):
-            env.pip_install(PLATFORM_PACKAGES, ctx.out)
+        ensure_platform_packages(env, ctx.out)
         ctx.answers.ask(PlatformQuestions.home(ctx))
         ctx.answers.ask(PlatformQuestions.instance)
         write_config(ctx)
@@ -112,6 +165,30 @@ class Platform(Component):
         """Platform processes bound to this home that no pidfile of ours tracks."""
         own = self.process(ctx).pid()
         return [(pid, cmd) for pid, cmd in processes_with_env('VOLTTRON_HOME', str(home_of(ctx)), 'volttron') if pid != own and ' -l ' in cmd]
+
+    def leftovers(self, ctx: Context) -> list[tuple[int, str]]:
+        """Agent processes (and the protocol proxies they launched) of this home that outlived their platform: the
+        platform's python, this VOLTTRON_HOME in their environment, not the platform itself and not this tool. A platform
+        killed rather than shut down (its venv deleted under it, a crash) leaves them behind, each holding its sockets."""
+        import os
+        python = str(env_of(ctx).python)
+        ancestors = set()
+        pid = os.getpid()
+        while pid > 1:
+            ancestors.add(pid)
+            try:
+                pid = int(next(l for l in Path(f'/proc/{pid}/status').read_text().splitlines() if l.startswith('PPid:')).split()[1])
+            except (OSError, StopIteration, ValueError):
+                break
+        return [(pid, cmd) for pid, cmd in processes_with_env('VOLTTRON_HOME', str(home_of(ctx)))
+                if cmd.startswith(python + ' ') and ' -l ' not in cmd and 'icmstack' not in cmd and pid not in ancestors]
+
+    def stop_leftovers(self, ctx: Context) -> int:
+        """Agents first (a proxy whose agent is gone stops by itself), then whatever is still there."""
+        left = self.leftovers(ctx)
+        for pid, cmd in sorted(left, key=lambda item: 'protocol_proxy' in item[1]):
+            ctx.out(f'platform: stopping leftover {"proxy" if "protocol_proxy" in cmd else "agent"} process pid {pid}' + ('' if stop_pid(pid, timeout=5) else ' failed'))
+        return len(left)
 
     def start(self, ctx: Context, timeout: float = 900.0) -> None:
         proc = self.process(ctx)
@@ -128,11 +205,12 @@ class Platform(Component):
             for pid, _ in strays:
                 ctx.out(f'platform: stopping pid {pid}' + ('' if stop_pid(pid) else ' failed'))
         write_config(ctx)
-        if not (home / 'pyproject.toml').exists():
-            # The first start records the environment in a poetry project; seeding it means the platform only locks it.
-            (home / 'poetry.toml').write_text(POETRY_LOCAL_CONFIG)
-            (home / 'pyproject.toml').write_text(env.poetry_project())
-            (home / 'poetry.lock').unlink(missing_ok=True)
+        ensure_platform_packages(env, ctx.out)
+        ensure_checkout_libraries(ctx, env, ctx.out)
+        # The poetry project in the home mirrors the environment; seeded here, the platform only locks it. It is written
+        # again whenever the environment no longer matches it (a venv switch, upgraded packages, new library checkouts).
+        first = not (home / 'pyproject.toml').exists()
+        if refresh_poetry_project(env, home, ctx.out if not first else lambda s: None) and first:
             ctx.out('platform: first start in this home, the platform records its environment (a minute or two)')
         if not env.poetry_works():
             raise NotReady('poetry does not run in the platform environment (the platform needs it on first start to record '
@@ -161,13 +239,18 @@ class Platform(Component):
         proc = self.process(ctx)
         strays = self.strays(ctx)
         if not proc.running() and not strays:
-            ctx.out('platform: not running')
+            if self.stop_leftovers(ctx):
+                ctx.out('platform: not running; its leftover processes are stopped')
+            else:
+                ctx.out('platform: not running')
             return
-        vctl(ctx, 'shutdown', '--platform', check=False, timeout=60)
-        wait_for(lambda: not proc.running() and not self.strays(ctx), 30)
+        if env_of(ctx).exists():
+            vctl(ctx, 'shutdown', '--platform', check=False, timeout=60)
+            wait_for(lambda: not proc.running() and not self.strays(ctx), 30)
         proc.stop()
         for pid, _ in self.strays(ctx):
             ctx.out(f'platform: stopping stray pid {pid}' + ('' if stop_pid(pid) else ' failed'))
+        self.stop_leftovers(ctx)
         ctx.out('platform: stopped')
 
     def status(self, ctx: Context) -> Status:
@@ -177,6 +260,9 @@ class Platform(Component):
         detail = f'{ctx.profile.answers.get("instance_name", "")} · {home_of(ctx)}' if installed else ''
         if strays:
             detail += f' · untracked platform process on this home: pid {", ".join(str(p) for p, _ in strays)}'
+        leftovers = self.leftovers(ctx) if not running else []
+        if leftovers:
+            detail += f' · agent processes left behind on this home: pid {", ".join(str(p) for p, _ in leftovers)} (down stops them)'
         return Status(installed, running or bool(strays), detail)
 
     def logs(self, ctx: Context, lines: int = 40) -> str:
@@ -210,16 +296,24 @@ class Web(Component):
                 self.generate_certificate(ctx)
         else:
             ctx.profile.answers.setdefault('web_secret_key', secrets.token_hex(32))
-        user, password = a.ask(self.Q_USER), a.ask(self.Q_PASSWORD)
+        user = a.ask(self.Q_USER)
         home = home_of(ctx)
         home.mkdir(parents=True, exist_ok=True)
         env = env_of(ctx)
         if not env.has('volttron-lib-web'):
             env.pip_install(['volttron-lib-web'], ctx.out)
-        # web-users.json is a file in VOLTTRON_HOME; lib-web's helper writes it, no running platform needed.
-        env_of(ctx).run(['python', '-c', 'import sys; from volttron.services.web.user_manager import add_web_user; '
-                         'add_web_user(sys.argv[1], sys.argv[2], groups=["admin", "vui"], overwrite=True)', user, password],
-                        env={'VOLTTRON_HOME': str(home)})
+        # web-users.json is a file in VOLTTRON_HOME; lib-web's helper writes it, no running platform needed. A user the
+        # home already has is kept unless a password was chosen (option, file or environment): the web component is
+        # installed again after every venv change, and a generated password each time would lock the UI out.
+        users_file = home / 'web-users.json'
+        chosen, password = a.settled(self.Q_PASSWORD)
+        if not chosen and users_file.exists() and user in json.loads(users_file.read_text() or '{}'):
+            ctx.out(f'web: admin user {user} kept from {users_file} (its password is unchanged)')
+        else:
+            password = a.ask(self.Q_PASSWORD)
+            env.run(['python', '-c', 'import sys; from volttron.services.web.user_manager import add_web_user; '
+                     'add_web_user(sys.argv[1], sys.argv[2], groups=["admin", "vui"], overwrite=True)', user, password],
+                    env={'VOLTTRON_HOME': str(home)})
         ctx.profile.mark_installed(self.name)
         write_config(ctx)
         platform = Platform()
