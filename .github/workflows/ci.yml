@@ -8,3 +8,5 @@ on:
 jobs:
   test:
     uses: interoperability-control-modules/.github/.github/workflows/test-python.yml@main
+    with:
+      extras: "devices"
