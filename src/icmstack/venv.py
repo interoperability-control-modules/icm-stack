@@ -7,13 +7,16 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
+if sys.version_info >= (3, 11):
+    import tomllib
+else:  # pragma: no cover
+    import tomli as tomllib
 from pathlib import Path
 
 PLATFORM_PACKAGES = ['volttron-core', 'volttron-lib-zmq', 'volttron-lib-auth', 'volttron-lib-web']
 #: Distributions left out of the poetry project the platform locks on first start: git/path sources poetry cannot
 #: reconcile, a pytest<8 pin, the RTC agent's classic-volttron pin. Agents import from the venv regardless.
-POETRY_EXCLUDE = ('protocol-proxy-dnp3', 'dnp3py', 'volttron-lib-dnp3-driver', 'volttron-testing', 'volttron-realtime-control')
+POETRY_EXCLUDE = ('protocol-proxy-dnp3', 'dnp3py', 'volttron-lib-dnp3-driver', 'volttron-testing', 'interop-cm-realtime-control')
 POETRY_LOCAL_CONFIG = '[virtualenvs]\ncreate = false\n\n[keyring]\nenabled = false\n'
 
 # Runs inside the target environment: a pyproject pinning every installed distribution (editable ones as develop
